@@ -1,0 +1,32 @@
+# Boombox
+
+A collaborative, audio-only listening room. Create a room, share the code, paste YouTube links, and everyone hears the same track in sync. Played tracks stay visible in a "Played previously" section with a one-click Replay button.
+
+## Run it
+
+Requirements: Node 20+, `ffmpeg` available on `PATH`. `yt-dlp` is installed automatically by the `yt-dlp-exec` npm package.
+
+```bash
+npm install
+npm run dev
+```
+
+- Client: http://localhost:5173
+- Server: http://localhost:3001
+
+Open the client in two browsers (or two tabs with different names), create a room in one, and join with the code in the other.
+
+For a production build: `npm run build && npm start` (the Express server serves `client/dist` on port 3001).
+
+## How it works
+
+- Socket.io keeps room state in memory: participants, track, queue, votes, chat, and an authoritative playback position.
+- Clients use a plain `<audio>` element and correct drift whenever they are more than two seconds away from the server's position.
+- On the server, `yt-dlp` resolves link metadata and extracts audio-only, `ffmpeg` transcodes it to MP3, and Express streams it with HTTP Range support so seeking works. Extracted audio is cached in `server/.cache/audio`.
+- Rooms live for 60 seconds after the last person disconnects so brief reconnections can rejoin.
+
+## Notes
+
+- Audio extraction depends on YouTube's current formats and can occasionally break; a clear error is shown in the player when it does.
+- This is intended for private use with friends. Extracting YouTube audio may violate YouTube's terms of service.
+- Playlists are not supported yet — paste individual video links.
