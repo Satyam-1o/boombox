@@ -134,7 +134,7 @@ The script rebuilds and restarts the app without reinstalling anything twice whe
 
 - **Caddy certificate fails**: confirm port 80 is open and the `boombox` A record resolves to the Elastic IP (`dig boombox.satyyam.me`).
 - **App won't start**: check `journalctl -u boombox -f`. Verify `yt-dlp --version` and `ffmpeg -version` work.
-- **Audio extraction fails**: YouTube often blocks EC2 IPs. Configure cookies or a proxy as described in section 5, then test the range request above; if it returns 502, the logs will show the yt-dlp error.
+- **Audio extraction fails**: YouTube often blocks EC2 IPs. Configure cookies or a proxy as described in section 5, then test the range request above; if it returns 502, the logs will show the yt-dlp error. Boombox enables Node as yt-dlp's JavaScript runtime automatically — if you see "No video formats found" or signature-solving warnings, confirm `node --version` works on the instance.
 - **WebSocket issues**: Caddy proxies WebSockets by default; make sure you are using `https://` (not `http://`) in the browser.
 
 ## Security note

@@ -15,6 +15,8 @@ export function ytdlpOptions(options: Record<string, unknown>): Record<string, u
   const proxy = process.env.YOUTUBE_PROXY?.trim();
   return {
     ...options,
+    // YouTube's signature/n challenges need a JS runtime; Node is always installed.
+    jsRuntimes: 'node',
     ...(cookies ? { cookies } : {}),
     ...(proxy ? { proxy } : {}),
   };
