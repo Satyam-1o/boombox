@@ -9,7 +9,7 @@ User=__USER__
 WorkingDirectory=__APP_DIR__
 Environment=NODE_ENV=production
 Environment=PORT=__PORT__
-Environment=YOUTUBE_DL_PATH=/usr/local/bin/yt-dlp
+Environment=YOUTUBE_DL_DIR=/usr/local/bin
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/npm start
 Restart=always
