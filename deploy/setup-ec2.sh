@@ -55,6 +55,17 @@ log "Installing dependencies and building"
 run_as_app "cd '$APP_DIR' && YOUTUBE_DL_SKIP_DOWNLOAD=1 npm ci && npm run build"
 sudo install -d -o "$APP_USER" -g "$APP_GROUP" "$APP_DIR/server/.cache/audio"
 
+log "Preparing YouTube config"
+sudo install -d -m 700 -o "$APP_USER" -g "$APP_GROUP" /etc/boombox
+if [ ! -f /etc/boombox.env ]; then
+  sudo tee /etc/boombox.env > /dev/null <<'EOF'
+# Add one or both lines as needed, then restart boombox:
+# YOUTUBE_COOKIES_FILE=/etc/boombox/cookies.txt
+# YOUTUBE_PROXY=socks5://100.x.y.z:1080
+EOF
+fi
+sudo chmod 600 /etc/boombox.env
+
 log "Installing systemd service"
 sed \
   -e "s|__USER__|$APP_USER|g" \

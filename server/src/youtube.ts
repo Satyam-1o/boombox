@@ -1,10 +1,4 @@
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const ytdlp = require('yt-dlp-exec') as (
-  url: string,
-  options: Record<string, unknown>,
-) => Promise<Record<string, unknown>>;
+import { ytdlp, ytdlpOptions } from './ytdlp.js';
 
 export interface VideoInfo {
   id: string;
@@ -60,14 +54,17 @@ export async function getVideoInfo(input: string): Promise<VideoInfo> {
   const id = parseVideoId(input);
   let info: Record<string, unknown>;
   try {
-    info = await ytdlp(videoUrl(id), {
-      dumpSingleJson: true,
-      skipDownload: true,
-      noWarnings: true,
-      noCheckCertificate: true,
-      preferFreeFormats: true,
-      noPlaylist: true,
-    });
+    info = await ytdlp(
+      videoUrl(id),
+      ytdlpOptions({
+        dumpSingleJson: true,
+        skipDownload: true,
+        noWarnings: true,
+        noCheckCertificate: true,
+        preferFreeFormats: true,
+        noPlaylist: true,
+      }),
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(friendlyError(message));

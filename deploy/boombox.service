@@ -10,6 +10,7 @@ WorkingDirectory=__APP_DIR__
 Environment=NODE_ENV=production
 Environment=PORT=__PORT__
 Environment=YOUTUBE_DL_DIR=/usr/local/bin
+EnvironmentFile=-/etc/boombox.env
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/npm start
 Restart=always

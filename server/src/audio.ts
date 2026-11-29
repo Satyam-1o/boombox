@@ -1,15 +1,9 @@
 import { createReadStream, existsSync } from 'node:fs';
 import { mkdir, stat, unlink } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
-
-const require = createRequire(import.meta.url);
-const ytdlp = require('yt-dlp-exec') as (
-  url: string,
-  options: Record<string, unknown>,
-) => Promise<unknown>;
+import { ytdlp, ytdlpOptions } from './ytdlp.js';
 
 const CACHE_DIR = fileURLToPath(new URL('../.cache/audio/', import.meta.url));
 const pending = new Map<string, Promise<string>>();
@@ -28,16 +22,19 @@ async function ensureAudio(id: string): Promise<string> {
 
   const task = (async () => {
     await mkdir(CACHE_DIR, { recursive: true });
-    await ytdlp(`https://www.youtube.com/watch?v=${id}`, {
-      format: 'bestaudio/best',
-      extractAudio: true,
-      audioFormat: 'mp3',
-      audioQuality: '3',
-      output: join(CACHE_DIR, `${id}.%(ext)s`),
-      noPlaylist: true,
-      noWarnings: true,
-      retries: 2,
-    });
+    await ytdlp(
+      `https://www.youtube.com/watch?v=${id}`,
+      ytdlpOptions({
+        format: 'bestaudio/best',
+        extractAudio: true,
+        audioFormat: 'mp3',
+        audioQuality: '3',
+        output: join(CACHE_DIR, `${id}.%(ext)s`),
+        noPlaylist: true,
+        noWarnings: true,
+        retries: 2,
+      }),
+    );
     if (!existsSync(target)) throw new Error('Extraction finished without an audio file.');
     return target;
   })();
