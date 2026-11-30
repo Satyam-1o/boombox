@@ -45,6 +45,7 @@ export default function App() {
   const state = room.state;
   const isHost = room.socketId === state.hostId;
   const canSkip = isHost || state.allowGuestSkip;
+  const canReorder = isHost || state.allowGuestSkip;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
@@ -78,8 +79,10 @@ export default function App() {
             socketId={room.socketId}
             hostId={state.hostId}
             canSkip={canSkip}
+            canReorder={canReorder}
             onVote={room.vote}
             onRemove={room.removeTrack}
+            onReorder={room.reorderQueue}
             onSkip={room.skip}
             onReadd={room.addTrack}
           />

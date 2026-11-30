@@ -68,6 +68,7 @@ export interface ClientToServerEvents {
   'track:add': (url: string, ack: AckFn) => void;
   'track:vote': (trackId: string) => void;
   'track:remove': (trackId: string, ack: AckFn) => void;
+  'queue:reorder': (trackIds: string[], ack: AckFn) => void;
   'track:skip': (ack: AckFn) => void;
   'playback:toggle': () => void;
   'playback:seek': (position: number) => void;

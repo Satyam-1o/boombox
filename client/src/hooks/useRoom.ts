@@ -113,6 +113,10 @@ export function useRoom() {
   );
   const vote = useCallback((trackId: string) => socket.emit('track:vote', trackId), []);
   const removeTrack = useCallback(async (trackId: string) => errorMessage(await request('track:remove', trackId)), []);
+  const reorderQueue = useCallback(
+    async (trackIds: string[]) => errorMessage(await request('queue:reorder', trackIds)),
+    [],
+  );
   const skip = useCallback(async () => errorMessage(await request('track:skip')), []);
   const toggle = useCallback(() => socket.emit('playback:toggle'), []);
   const seek = useCallback((position: number) => socket.emit('playback:seek', position), []);
@@ -133,6 +137,7 @@ export function useRoom() {
     setGuestSkip,
     vote,
     removeTrack,
+    reorderQueue,
     skip,
     toggle,
     seek,

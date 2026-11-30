@@ -177,8 +177,8 @@ io.on('connection', (socket) => {
     io.to(room.code).emit(
       'notice',
       room.allowGuestSkip
-        ? 'The host allowed everyone to skip tracks.'
-        : 'Only the host can skip tracks now.',
+        ? 'The host allowed everyone to skip and reorder tracks.'
+        : 'Only the host can skip or reorder tracks now.',
     );
     ack({ ok: true });
   });
@@ -258,6 +258,40 @@ io.on('connection', (socket) => {
       return;
     }
     room.queue.splice(index, 1);
+    broadcast(room);
+    ack({ ok: true });
+  });
+
+  socket.on('queue:reorder', (trackIds, ack) => {
+    const room = roomFor(socket);
+    if (!room) {
+      ack({ ok: false, error: 'Join a room first.' });
+      return;
+    }
+    if (room.hostId !== socket.id && !room.allowGuestSkip) {
+      ack({ ok: false, error: 'Only the host can reorder the queue right now.' });
+      return;
+    }
+    if (
+      !Array.isArray(trackIds) ||
+      trackIds.length !== room.queue.length ||
+      trackIds.some((id) => typeof id !== 'string') ||
+      new Set(trackIds).size !== trackIds.length
+    ) {
+      ack({ ok: false, error: 'The queue changed. Try again.' });
+      return;
+    }
+    const byId = new Map(room.queue.map((track) => [track.id, track]));
+    const ordered: typeof room.queue = [];
+    for (const id of trackIds) {
+      const track = byId.get(id);
+      if (!track) {
+        ack({ ok: false, error: 'The queue changed. Try again.' });
+        return;
+      }
+      ordered.push(track);
+    }
+    room.queue = ordered;
     broadcast(room);
     ack({ ok: true });
   });

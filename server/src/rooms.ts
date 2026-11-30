@@ -95,7 +95,7 @@ export function advance(room: Room): boolean {
   return true;
 }
 
-/** Public snapshot with the queue sorted by votes. */
+/** Public snapshot. Queue order is the actual play order. */
 export function snapshot(room: Room): RoomState {
   return {
     code: room.code,
@@ -103,9 +103,7 @@ export function snapshot(room: Room): RoomState {
     allowGuestSkip: room.allowGuestSkip,
     participants: room.participants.map((p) => ({ ...p })),
     currentTrack: room.currentTrack ? { ...room.currentTrack } : null,
-    queue: [...room.queue]
-      .sort((a, b) => b.votes.length - a.votes.length || a.addedAt - b.addedAt)
-      .map((t) => ({ ...t })),
+    queue: room.queue.map((t) => ({ ...t })),
     history: room.history.map((t) => ({ ...t })),
     chat: room.chat.map((m) => ({ ...m })),
     playback: { ...room.playback },

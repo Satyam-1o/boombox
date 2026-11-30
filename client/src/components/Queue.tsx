@@ -1,5 +1,22 @@
-import { Check, History, ListMusic, RotateCcw, SkipForward, ThumbsUp, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { Check, GripVertical, History, ListMusic, RotateCcw, SkipForward, ThumbsUp, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../../../shared/types';
 import { formatTime } from '../lib/format';
 
@@ -9,16 +26,110 @@ interface Props {
   socketId?: string;
   hostId: string;
   canSkip: boolean;
+  canReorder: boolean;
   onVote: (trackId: string) => void;
   onRemove: (trackId: string) => Promise<string | null>;
+  onReorder: (trackIds: string[]) => Promise<string | null>;
   onSkip: () => void;
   onReadd: (url: string) => Promise<string | null>;
 }
 
-export function Queue({ queue, history, socketId, hostId, canSkip, onVote, onRemove, onSkip, onReadd }: Props) {
+interface SortableTrackProps {
+  track: Track;
+  index: number;
+  canReorder: boolean;
+  voted: boolean;
+  removable: boolean;
+  onVote: (trackId: string) => void;
+  onRemove: (track: Track) => void;
+}
+
+function SortableTrack({ track, index, canReorder, voted, removable, onVote, onRemove }: SortableTrackProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: track.id,
+    disabled: !canReorder,
+  });
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`group flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5 transition hover:bg-white/[0.06] ${
+        isDragging ? 'relative z-10 opacity-80 shadow-2xl' : ''
+      }`}
+    >
+      {canReorder && (
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          className="shrink-0 cursor-grab touch-none rounded p-0.5 text-white/25 transition hover:text-white/60 active:cursor-grabbing"
+          aria-label={`Reorder ${track.title}`}
+          title="Drag to reorder"
+        >
+          <GripVertical className="h-4 w-4" />
+        </button>
+      )}
+      <span className="w-5 shrink-0 text-center text-xs tabular-nums text-white/25">{index + 1}</span>
+      <img src={track.thumbnail} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-white/90">{track.title}</p>
+        <p className="truncate text-xs text-white/35">
+          {track.uploader} · {track.addedByName} · {formatTime(track.duration)}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => onVote(track.id)}
+        className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs transition ${
+          voted ? 'bg-[#1ed760]/15 text-[#1ed760]' : 'text-white/40 hover:bg-white/10 hover:text-white'
+        }`}
+        aria-label={voted ? 'Remove vote' : 'Upvote track'}
+      >
+        <ThumbsUp className={`h-3.5 w-3.5 ${voted ? 'fill-current' : ''}`} />
+        {track.votes.length > 0 && <span className="tabular-nums">{track.votes.length}</span>}
+      </button>
+      {removable && (
+        <button
+          type="button"
+          onClick={() => onRemove(track)}
+          className="shrink-0 rounded-lg p-1.5 text-white/25 transition hover:bg-red-500/10 hover:text-red-400"
+          aria-label="Remove track"
+        >
+          <Trash2 className="h-3.5 w-3.5" />
+        </button>
+      )}
+    </li>
+  );
+}
+
+export function Queue({
+  queue,
+  history,
+  socketId,
+  hostId,
+  canSkip,
+  canReorder,
+  onVote,
+  onRemove,
+  onReorder,
+  onSkip,
+  onReadd,
+}: Props) {
   const [error, setError] = useState<string | null>(null);
   const [showAllHistory, setShowAllHistory] = useState(false);
+  const [items, setItems] = useState(queue);
+  const draggingRef = useRef(false);
   const isHost = socketId === hostId;
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  useEffect(() => {
+    if (!draggingRef.current) setItems(queue);
+  }, [queue]);
 
   const showError = (message: string) => {
     setError(message);
@@ -33,6 +144,24 @@ export function Queue({ queue, history, socketId, hostId, canSkip, onVote, onRem
   const readd = async (track: Track) => {
     const failure = await onReadd(track.url);
     if (failure) showError(failure);
+  };
+
+  const reorder = async (event: DragEndEvent) => {
+    draggingRef.current = false;
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    const oldIndex = items.findIndex((track) => track.id === active.id);
+    const newIndex = items.findIndex((track) => track.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+
+    const next = arrayMove(items, oldIndex, newIndex);
+    setItems(next);
+    const failure = await onReorder(next.map((track) => track.id));
+    if (failure) {
+      setItems(queue);
+      showError(failure);
+    }
   };
 
   const visibleHistory = showAllHistory ? history : history.slice(0, 3);
@@ -63,48 +192,38 @@ export function Queue({ queue, history, socketId, hostId, canSkip, onVote, onRem
           <p className="text-xs text-white/25">Add a link above to keep the music going.</p>
         </div>
       ) : (
-        <ul className="space-y-1.5">
-          {queue.map((track, index) => {
-            const voted = socketId ? track.votes.includes(socketId) : false;
-            const removable = isHost || track.addedById === socketId;
-            return (
-              <li
-                key={track.id}
-                className="group flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5 transition hover:bg-white/[0.06]"
-              >
-                <span className="w-5 shrink-0 text-center text-xs tabular-nums text-white/25">{index + 1}</span>
-                <img src={track.thumbnail} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-white/90">{track.title}</p>
-                  <p className="truncate text-xs text-white/35">
-                    {track.uploader} · {track.addedByName} · {formatTime(track.duration)}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onVote(track.id)}
-                  className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs transition ${
-                    voted ? 'bg-[#1ed760]/15 text-[#1ed760]' : 'text-white/40 hover:bg-white/10 hover:text-white'
-                  }`}
-                  aria-label={voted ? 'Remove vote' : 'Upvote track'}
-                >
-                  <ThumbsUp className={`h-3.5 w-3.5 ${voted ? 'fill-current' : ''}`} />
-                  {track.votes.length > 0 && <span className="tabular-nums">{track.votes.length}</span>}
-                </button>
-                {removable && (
-                  <button
-                    type="button"
-                    onClick={() => remove(track)}
-                    className="shrink-0 rounded-lg p-1.5 text-white/25 transition hover:bg-red-500/10 hover:text-red-400"
-                    aria-label="Remove track"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={() => {
+            draggingRef.current = true;
+          }}
+          onDragCancel={() => {
+            draggingRef.current = false;
+          }}
+          onDragEnd={reorder}
+        >
+          <SortableContext items={items.map((track) => track.id)} strategy={verticalListSortingStrategy}>
+            <ul className="space-y-1.5">
+              {items.map((track, index) => {
+                const voted = socketId ? track.votes.includes(socketId) : false;
+                const removable = isHost || track.addedById === socketId;
+                return (
+                  <SortableTrack
+                    key={track.id}
+                    track={track}
+                    index={index}
+                    canReorder={canReorder}
+                    voted={voted}
+                    removable={removable}
+                    onVote={onVote}
+                    onRemove={remove}
+                  />
+                );
+              })}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
       {history.length > 0 && (
         <div className="mt-5 border-t border-white/5 pt-4">

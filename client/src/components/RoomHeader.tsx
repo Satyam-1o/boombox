@@ -68,7 +68,7 @@ export function RoomHeader({
             type="button"
             onClick={() => onToggleGuestSkip(!allowGuestSkip)}
             aria-pressed={allowGuestSkip}
-            title={allowGuestSkip ? 'Guests can skip tracks' : 'Only the host can skip'}
+            title={allowGuestSkip ? 'Guests can skip and reorder tracks' : 'Only the host can skip or reorder'}
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
               allowGuestSkip
                 ? 'border-[#1ed760]/40 bg-[#1ed760]/10 text-[#1ed760]'
@@ -76,7 +76,7 @@ export function RoomHeader({
             }`}
           >
             <SkipForward className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Guests can skip</span>
+            <span className="hidden sm:inline">Guests can manage</span>
             <span className="font-bold">{allowGuestSkip ? 'On' : 'Off'}</span>
           </button>
         )}
