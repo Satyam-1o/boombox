@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   Crown,
-  Headphones,
   ListMusic,
   MessageCircle,
   Music2,
@@ -10,6 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
 interface Props {
@@ -88,10 +88,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
       <header className="sticky top-0 z-50 border-b border-line bg-app/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">
-              <Headphones className="h-4 w-4" />
-            </div>
-            <span className="text-sm font-black tracking-[0.25em] text-ink">BOOMBOX</span>
+            <Logo className="text-[22px]" />
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -116,12 +113,14 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               Private listening rooms
             </p>
 
-            <h1 className="text-[clamp(2.75rem,8vw,6rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-ink">
-              Listen.
+            <h1 className="font-display text-[clamp(2.75rem,8vw,5.75rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-ink">
+              Listen
               <br />
-              Together.
+              Together
               <br />
-              <span className="text-accent-ink">In sync.</span>
+              <span className="block font-serif text-[1.06em] font-normal normal-case italic leading-[1.02] tracking-[-0.01em] text-accent-ink">
+                in sync.
+              </span>
             </h1>
 
             <p className="mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg">
@@ -173,7 +172,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                 <button
                   type="submit"
                   disabled={!connected || busy}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-sm font-black text-white shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-black text-white shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Users className="h-4 w-4" />
                   {busy ? 'One moment...' : 'Create a room'}
@@ -198,7 +197,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                   type="submit"
                   disabled={!connected || busy || code.trim().length !== 6}
                   aria-label="Join room"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowRight className="h-5 w-5" />
                 </button>
@@ -275,8 +274,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
       <footer className="border-t border-line px-5 py-8 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-xs text-muted-2 sm:flex-row">
           <span className="flex items-center gap-2 font-black tracking-[0.2em] text-muted">
-            <Headphones className="h-4 w-4 text-accent-ink" />
-            BOOMBOX
+            <Logo className="text-lg" />
           </span>
           <span>Private rooms for friends · audio only</span>
         </div>

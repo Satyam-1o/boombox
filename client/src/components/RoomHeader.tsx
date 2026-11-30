@@ -1,8 +1,9 @@
-import { Check, Copy, Headphones, LogOut, SkipForward, Users } from 'lucide-react';
+import { Check, Copy, LogOut, SkipForward, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { Participant } from '../../../shared/types';
 import { avatarTone } from '../lib/avatar';
 import { initials } from '../lib/format';
+import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
 interface Props {
@@ -42,11 +43,8 @@ export function RoomHeader({
     <header className="border-b border-line bg-app/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">
-            <Headphones className="h-5 w-5" />
-          </div>
           <div className="leading-tight">
-            <p className="text-sm font-bold tracking-tight text-ink">BOOMBOX</p>
+            <Logo className="text-xl" />
             <p className={`text-[10px] ${connected ? 'text-accent-ink' : 'text-danger'}`}>
               {connected ? '● Connected' : '● Reconnecting...'}
             </p>

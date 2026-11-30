@@ -14,7 +14,7 @@ export function ThemeToggle() {
     localStorage.setItem('boombox-theme', theme);
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', light ? '#f4f4f4' : '#0a0a0a');
+      ?.setAttribute('content', light ? '#f3f0e6' : '#0a0a0a');
   }, [theme]);
 
   const next = theme === 'light' ? 'dark' : 'light';

@@ -24,16 +24,16 @@
 
 html.light {
   color-scheme: light;
-  --app-bg: #f4f4f4;
-  --panel-bg: #ffffff;
-  --panel-bg-2: #fafafa;
-  --panel-bg-3: #ececec;
-  --ink: #111111;
+  --app-bg: #f3f0e6;
+  --panel-bg: #fbf9f1;
+  --panel-bg-2: #f7f4ea;
+  --panel-bg-3: #eae6d9;
+  --ink: #121212;
   --muted: rgb(0 0 0 / 0.62);
   --muted-2: rgb(0 0 0 / 0.45);
   --faint: rgb(0 0 0 / 0.28);
-  --line: rgb(0 0 0 / 0.09);
-  --line-strong: rgb(0 0 0 / 0.16);
+  --line: rgb(0 0 0 / 0.1);
+  --line-strong: rgb(0 0 0 / 0.17);
   --accent: #542177;
   --accent-hover: #6b2f93;
   --accent-ink: #542177;
@@ -46,6 +46,8 @@ html.light {
 
 @theme inline {
   --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Outfit", Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, Cambria, "Times New Roman", serif;
   --color-app: var(--app-bg);
   --color-panel: var(--panel-bg);
   --color-panel-2: var(--panel-bg-2);
