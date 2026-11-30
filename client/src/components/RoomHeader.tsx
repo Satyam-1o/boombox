@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Participant } from '../../../shared/types';
 import { avatarTone } from '../lib/avatar';
 import { initials } from '../lib/format';
+import { AccentPicker } from './AccentPicker';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -99,6 +100,7 @@ export function RoomHeader({
           ))}
         </div>
 
+        <AccentPicker />
         <ThemeToggle />
 
         <button

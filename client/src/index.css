@@ -13,10 +13,11 @@
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.14);
   --accent: #1db954;
-  --accent-hover: #1ed760;
-  --accent-ink: #1ed760;
-  --accent-soft: rgb(29 185 84 / 0.18);
-  --accent-line: rgb(29 185 84 / 0.45);
+  --accent-contrast: #08130a;
+  --accent-hover: color-mix(in srgb, var(--accent) 82%, white);
+  --accent-ink: color-mix(in srgb, var(--accent) 60%, white);
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
   --danger: #f87171;
   --danger-soft: rgb(248 113 113 / 0.12);
   --danger-line: rgb(248 113 113 / 0.25);
@@ -34,14 +35,33 @@ html.light {
   --faint: rgb(0 0 0 / 0.28);
   --line: rgb(0 0 0 / 0.1);
   --line-strong: rgb(0 0 0 / 0.17);
-  --accent: #1db954;
-  --accent-hover: #1ed760;
-  --accent-ink: #148a3f;
-  --accent-soft: rgb(29 185 84 / 0.12);
-  --accent-line: rgb(29 185 84 / 0.4);
+  --accent-hover: color-mix(in srgb, var(--accent) 80%, black);
+  --accent-ink: color-mix(in srgb, var(--accent) 58%, black);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 40%, transparent);
   --danger: #b91c1c;
   --danger-soft: rgb(185 28 28 / 0.08);
   --danger-line: rgb(185 28 28 / 0.22);
+}
+
+[data-accent="green"] {
+  --accent: #1db954;
+  --accent-contrast: #08130a;
+}
+
+[data-accent="violet"] {
+  --accent: #7c3aed;
+  --accent-contrast: #ffffff;
+}
+
+[data-accent="blue"] {
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+}
+
+[data-accent="orange"] {
+  --accent: #f97316;
+  --accent-contrast: #0a0a0a;
 }
 
 @theme inline {
@@ -63,6 +83,7 @@ html.light {
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
+  --color-accent-contrast: var(--accent-contrast);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-danger-line: var(--danger-line);
@@ -96,41 +117,41 @@ input[type="range"] {
 }
 
 .avatar-tone-0 {
-  background: rgb(29 185 84 / 0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: color-mix(in srgb, var(--accent) 55%, var(--ink));
 }
 
 .avatar-tone-1 {
-  background: rgb(29 185 84 / 0.2);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
   color: color-mix(in srgb, var(--accent) 60%, var(--ink));
 }
 
 .avatar-tone-2 {
-  background: rgb(29 185 84 / 0.28);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
   color: color-mix(in srgb, var(--accent) 65%, var(--ink));
 }
 
 .avatar-tone-3 {
-  background: rgb(29 185 84 / 0.09);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   color: color-mix(in srgb, var(--accent) 50%, var(--ink));
 }
 
 .avatar-tone-4 {
-  background: rgb(29 185 84 / 0.34);
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
 }
 
 .avatar-tone-5 {
-  background: rgb(29 185 84 / 0.16);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: color-mix(in srgb, var(--accent) 75%, var(--ink));
 }
 
 .avatar-tone-6 {
-  background: rgb(29 185 84 / 0.24);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
   color: color-mix(in srgb, var(--accent) 45%, var(--ink));
 }
 
 .avatar-tone-7 {
-  background: rgb(29 185 84 / 0.4);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
   color: color-mix(in srgb, var(--accent) 55%, var(--ink));
 }

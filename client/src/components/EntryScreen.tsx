@@ -9,6 +9,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { AccentPicker } from './AccentPicker';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -100,6 +101,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-accent' : 'bg-danger'}`} />
               {connected ? 'Online' : 'Connecting'}
             </span>
+            <AccentPicker />
             <ThemeToggle />
           </div>
         </div>
@@ -172,7 +174,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                 <button
                   type="submit"
                   disabled={!connected || busy}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-black text-black shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-black text-accent-contrast shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Users className="h-4 w-4" />
                   {busy ? 'One moment...' : 'Create a room'}
@@ -197,7 +199,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                   type="submit"
                   disabled={!connected || busy || code.trim().length !== 6}
                   aria-label="Join room"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowRight className="h-5 w-5" />
                 </button>

@@ -179,7 +179,7 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
               type="button"
               onClick={onToggle}
               disabled={!track}
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-black transition hover:scale-105 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-contrast transition hover:scale-105 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
               aria-label={effective.isPlaying ? 'Pause' : 'Play'}
             >
               {effective.isPlaying ? (
