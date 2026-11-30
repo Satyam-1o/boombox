@@ -1,6 +1,7 @@
 import { Check, Copy, Headphones, LogOut, SkipForward, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { Participant } from '../../../shared/types';
+import { avatarTone } from '../lib/avatar';
 import { initials } from '../lib/format';
 
 interface Props {
@@ -90,9 +91,9 @@ export function RoomHeader({
             <div
               key={person.id}
               title={`${person.name}${person.id === hostId ? ' (host)' : ''}`}
-              className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0d0d0d] text-[10px] font-bold ${
-                person.id === hostId ? 'bg-[#1ed760] text-black' : 'bg-[#333] text-white/70'
-              }`}
+              className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[10px] font-bold ${
+                person.id === hostId ? 'border-[#1ed760]' : 'border-[#0d0d0d]'
+              } ${avatarTone(person.name)}`}
             >
               {initials(person.name)}
             </div>

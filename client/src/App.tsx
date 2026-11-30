@@ -7,6 +7,7 @@ import { Player } from './components/Player';
 import { Queue } from './components/Queue';
 import { RoomHeader } from './components/RoomHeader';
 import { useRoom } from './hooks/useRoom';
+import { avatarTone } from './lib/avatar';
 import { initials } from './lib/format';
 
 export default function App() {
@@ -92,8 +93,12 @@ export default function App() {
               {state.participants.map((person) => (
                 <li key={person.id} className="flex items-center gap-3">
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${
-                      person.id === state.hostId ? 'bg-[#1ed760] text-black' : 'bg-[#2c2c2c] text-white/70'
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${avatarTone(
+                      person.name,
+                    )} ${
+                      person.id === state.hostId
+                        ? 'ring-2 ring-[#1ed760]/80 ring-offset-2 ring-offset-[#141414]'
+                        : ''
                     }`}
                   >
                     {initials(person.name)}
