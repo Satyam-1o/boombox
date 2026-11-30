@@ -5,7 +5,6 @@ import {
   ListMusic,
   MessageCircle,
   Music2,
-  Plus,
   Radio,
   Sparkles,
   Users,
@@ -100,9 +99,6 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
             </a>
             <a href="#how" className="transition hover:text-white">
               How it works
-            </a>
-            <a href="#about" className="transition hover:text-white">
-              About
             </a>
           </nav>
 
@@ -236,24 +232,6 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                 Audio only, no video, no signup. Built for small groups who want to share a queue without the
                 noise.
               </p>
-
-              <details className="group mt-6 border-t border-white/10 pt-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-bold text-white/80">
-                  See how it works
-                  <Plus className="h-4 w-4 text-white/40 transition group-open:rotate-45" />
-                </summary>
-                <ol className="mt-4 space-y-3">
-                  {STEPS.map((step) => (
-                    <li key={step.number} className="flex gap-3">
-                      <span className="text-[11px] font-black tracking-[0.2em] text-[#1ed760]">{step.number}</span>
-                      <span>
-                        <span className="block text-xs font-bold text-white/80">{step.title}</span>
-                        <span className="block text-xs leading-relaxed text-white/40">{step.text}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-              </details>
             </section>
           </div>
         </section>
