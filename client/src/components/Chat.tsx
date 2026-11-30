@@ -36,9 +36,9 @@ export function Chat({ messages, participants, onSend }: Props) {
             <div
               key={person.id}
               title={person.name}
-              className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-[10px] font-bold ${
-                person.isHost ? 'border-[#1ed760]' : 'border-[#141414]'
-              } ${avatarTone(person.name)}`}
+              className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#141414] text-[10px] font-bold ${avatarTone(
+                person.name,
+              )}`}
             >
               {initials(person.name)}
             </div>
@@ -55,24 +55,21 @@ export function Chat({ messages, participants, onSend }: Props) {
         {messages.length === 0 && (
           <p className="py-12 text-center text-xs text-white/25">Say hi to your friends 👋</p>
         )}
-        {messages.map((message) => {
-          const isHost = participants.some((person) => person.id === message.authorId && person.isHost);
-          return (
-            <div key={message.id} className="flex gap-2.5">
-              <div
-                className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${avatarTone(
-                  message.authorName,
-                )} ${isHost ? 'ring-2 ring-[#1ed760]/80' : ''}`}
-              >
-                {initials(message.authorName)}
-              </div>
-              <div className="min-w-0">
-                <p className="text-[11px] font-medium text-white/40">{message.authorName}</p>
-                <p className="break-words text-sm leading-snug text-white/85">{message.text}</p>
-              </div>
+        {messages.map((message) => (
+          <div key={message.id} className="flex gap-2.5">
+            <div
+              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${avatarTone(
+                message.authorName,
+              )}`}
+            >
+              {initials(message.authorName)}
             </div>
-          );
-        })}
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium text-white/40">{message.authorName}</p>
+              <p className="break-words text-sm leading-snug text-white/85">{message.text}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       <form onSubmit={submit} className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-[#0d0d0d] px-3 py-1.5 focus-within:border-[#1ed760]/50">
