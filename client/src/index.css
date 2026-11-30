@@ -12,11 +12,11 @@
   --faint: rgb(255 255 255 / 0.22);
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.14);
-  --accent: #542177;
-  --accent-hover: #6b2f93;
-  --accent-ink: #c9a7e6;
-  --accent-soft: rgb(84 33 119 / 0.2);
-  --accent-line: rgb(84 33 119 / 0.48);
+  --accent: #1db954;
+  --accent-hover: #1ed760;
+  --accent-ink: #1ed760;
+  --accent-soft: rgb(29 185 84 / 0.18);
+  --accent-line: rgb(29 185 84 / 0.45);
   --danger: #f87171;
   --danger-soft: rgb(248 113 113 / 0.12);
   --danger-line: rgb(248 113 113 / 0.25);
@@ -34,11 +34,11 @@ html.light {
   --faint: rgb(0 0 0 / 0.28);
   --line: rgb(0 0 0 / 0.1);
   --line-strong: rgb(0 0 0 / 0.17);
-  --accent: #542177;
-  --accent-hover: #6b2f93;
-  --accent-ink: #542177;
-  --accent-soft: rgb(84 33 119 / 0.1);
-  --accent-line: rgb(84 33 119 / 0.35);
+  --accent: #1db954;
+  --accent-hover: #1ed760;
+  --accent-ink: #148a3f;
+  --accent-soft: rgb(29 185 84 / 0.12);
+  --accent-line: rgb(29 185 84 / 0.4);
   --danger: #b91c1c;
   --danger-soft: rgb(185 28 28 / 0.08);
   --danger-line: rgb(185 28 28 / 0.22);
@@ -96,41 +96,41 @@ input[type="range"] {
 }
 
 .avatar-tone-0 {
-  background: rgb(84 33 119 / 0.12);
+  background: rgb(29 185 84 / 0.12);
   color: color-mix(in srgb, var(--accent) 55%, var(--ink));
 }
 
 .avatar-tone-1 {
-  background: rgb(84 33 119 / 0.2);
+  background: rgb(29 185 84 / 0.2);
   color: color-mix(in srgb, var(--accent) 60%, var(--ink));
 }
 
 .avatar-tone-2 {
-  background: rgb(84 33 119 / 0.28);
+  background: rgb(29 185 84 / 0.28);
   color: color-mix(in srgb, var(--accent) 65%, var(--ink));
 }
 
 .avatar-tone-3 {
-  background: rgb(84 33 119 / 0.09);
+  background: rgb(29 185 84 / 0.09);
   color: color-mix(in srgb, var(--accent) 50%, var(--ink));
 }
 
 .avatar-tone-4 {
-  background: rgb(84 33 119 / 0.34);
+  background: rgb(29 185 84 / 0.34);
   color: color-mix(in srgb, var(--accent) 70%, var(--ink));
 }
 
 .avatar-tone-5 {
-  background: rgb(84 33 119 / 0.16);
+  background: rgb(29 185 84 / 0.16);
   color: color-mix(in srgb, var(--accent) 75%, var(--ink));
 }
 
 .avatar-tone-6 {
-  background: rgb(84 33 119 / 0.24);
+  background: rgb(29 185 84 / 0.24);
   color: color-mix(in srgb, var(--accent) 45%, var(--ink));
 }
 
 .avatar-tone-7 {
-  background: rgb(84 33 119 / 0.4);
+  background: rgb(29 185 84 / 0.4);
   color: color-mix(in srgb, var(--accent) 55%, var(--ink));
 }
