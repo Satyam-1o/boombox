@@ -10,6 +10,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import { ThemeToggle } from './ThemeToggle';
 
 interface Props {
   connected: boolean;
@@ -83,81 +84,83 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      <header className="sticky top-0 z-50 border-b border-white/5 bg-[#0a0a0a]/80 backdrop-blur">
+    <div className="min-h-screen bg-app text-ink">
+      <header className="sticky top-0 z-50 border-b border-line bg-app/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1ed760] text-black">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">
               <Headphones className="h-4 w-4" />
             </div>
-            <span className="text-sm font-black tracking-[0.25em] text-white">BOOMBOX</span>
+            <span className="text-sm font-black tracking-[0.25em] text-ink">BOOMBOX</span>
           </div>
 
-          <span
-            className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] ${
-              connected ? 'border-[#1ed760]/30 text-[#1ed760]' : 'border-red-400/30 text-red-300'
-            }`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-[#1ed760]' : 'bg-red-400'}`} />
-            {connected ? 'Online' : 'Connecting'}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] ${
+                connected ? 'border-accent-line text-accent-ink' : 'border-danger-line text-danger'
+              }`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-accent' : 'bg-danger'}`} />
+              {connected ? 'Online' : 'Connecting'}
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
       <main className="relative overflow-hidden">
-        <div className="pointer-events-none absolute -left-40 top-0 h-[520px] w-[520px] rounded-full bg-[#1ed760]/10 blur-[130px]" />
-        <div className="pointer-events-none absolute -right-40 top-1/3 h-[520px] w-[520px] rounded-full bg-emerald-900/20 blur-[150px]" />
-
         <section className="relative mx-auto grid max-w-6xl items-start gap-16 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-24">
           <div className="lg:pt-6">
-            <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
-              <Sparkles className="h-3 w-3 text-[#1ed760]" />
+            <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-line bg-ink/5 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+              <Sparkles className="h-3 w-3 text-accent-ink" />
               Private listening rooms
             </p>
 
-            <h1 className="text-[clamp(2.75rem,8vw,6rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-white">
+            <h1 className="text-[clamp(2.75rem,8vw,6rem)] font-black uppercase leading-[0.92] tracking-[-0.03em] text-ink">
               Listen.
               <br />
               Together.
               <br />
-              <span className="text-[#1ed760]">In sync.</span>
+              <span className="text-accent-ink">In sync.</span>
             </h1>
 
-            <p className="mt-8 max-w-md text-base leading-relaxed text-white/50 sm:text-lg">
+            <p className="mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg">
               Start a room, drop in YouTube links, and hear the same audio with your friends — audio only, no
               signup, no drift.
             </p>
 
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-bold uppercase tracking-[0.15em] text-white/40">
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-bold uppercase tracking-[0.15em] text-muted-2">
               <span className="flex items-center gap-2">
-                <Radio className="h-4 w-4 text-[#1ed760]" />
+                <Radio className="h-4 w-4 text-accent-ink" />
                 Realtime sync
               </span>
               <span className="flex items-center gap-2">
-                <ListMusic className="h-4 w-4 text-[#1ed760]" />
+                <ListMusic className="h-4 w-4 text-accent-ink" />
                 Shared queue
               </span>
               <span className="flex items-center gap-2">
-                <MessageCircle className="h-4 w-4 text-[#1ed760]" />
+                <MessageCircle className="h-4 w-4 text-accent-ink" />
                 Live chat
               </span>
             </div>
           </div>
 
           <div className="relative w-full max-w-md lg:mx-auto">
-            <span className="absolute -left-12 top-1/2 hidden -translate-y-1/2 -rotate-90 whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.35em] text-white/25 lg:block">
+            <span className="absolute -left-12 top-1/2 hidden -translate-y-1/2 -rotate-90 whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.35em] text-faint lg:block">
               Live audio room
             </span>
 
-            <div className="relative rounded-[28px] bg-[#1ed760] p-6 text-black shadow-[0_30px_90px_-25px_rgba(30,215,96,0.55)] sm:p-7">
-              <p className="text-center text-[10px] font-black uppercase tracking-[0.35em] text-black/50">
+            <div className="relative rounded-[28px] border border-line bg-panel p-6 shadow-2xl shadow-black/30 sm:p-7">
+              <p className="text-center text-[10px] font-black uppercase tracking-[0.35em] text-muted-2">
                 boombox.room
               </p>
-              <h2 className="mt-2 text-center text-3xl font-black tracking-tight">Start a room</h2>
-              <p className="mt-1 text-center text-sm font-medium text-black/60">Create one or join with a code</p>
+              <h2 className="mt-2 text-center text-3xl font-black tracking-tight text-ink">Start a room</h2>
+              <p className="mt-1 text-center text-sm font-medium text-muted-2">
+                Create one or join with a code
+              </p>
 
               <form onSubmit={create} className="mt-6">
-                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.2em] text-black/55">
+                <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.2em] text-muted-2">
                   Your name
                 </label>
                 <input
@@ -165,12 +168,12 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                   onChange={(event) => setName(event.target.value)}
                   placeholder="What should friends call you?"
                   maxLength={24}
-                  className="w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm font-medium text-black outline-none transition placeholder:text-black/35 focus:border-black/30 focus:ring-4 focus:ring-black/10"
+                  className="w-full rounded-xl border border-line-strong bg-panel-2 px-4 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15"
                 />
                 <button
                   type="submit"
                   disabled={!connected || busy}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3.5 text-sm font-black text-black shadow-sm transition hover:bg-black hover:text-[#1ed760] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-accent py-3.5 text-sm font-black text-white shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Users className="h-4 w-4" />
                   {busy ? 'One moment...' : 'Create a room'}
@@ -178,9 +181,9 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               </form>
 
               <div className="my-5 flex items-center gap-3">
-                <span className="h-px flex-1 border-t border-dashed border-black/25" />
-                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-black/45">or</span>
-                <span className="h-px flex-1 border-t border-dashed border-black/25" />
+                <span className="h-px flex-1 border-t border-dashed border-line-strong" />
+                <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-2">or</span>
+                <span className="h-px flex-1 border-t border-dashed border-line-strong" />
               </div>
 
               <form onSubmit={join} className="flex items-center gap-2">
@@ -189,37 +192,37 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                   onChange={(event) => setCode(event.target.value.toUpperCase())}
                   placeholder="Room code"
                   maxLength={6}
-                  className="min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.25em] text-black outline-none transition placeholder:font-medium placeholder:tracking-normal placeholder:text-black/35 focus:border-black/30 focus:ring-4 focus:ring-black/10"
+                  className="min-w-0 flex-1 rounded-xl border border-line-strong bg-panel-2 px-4 py-3 text-sm font-black uppercase tracking-[0.25em] text-ink outline-none transition placeholder:font-medium placeholder:tracking-normal placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15"
                 />
                 <button
                   type="submit"
                   disabled={!connected || busy || code.trim().length !== 6}
                   aria-label="Join room"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-black text-[#1ed760] transition hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ArrowRight className="h-5 w-5" />
                 </button>
               </form>
 
               {error && (
-                <p className="mt-4 rounded-xl bg-black/10 px-3 py-2 text-center text-xs font-bold text-black/75">
+                <p className="mt-4 rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-center text-xs font-bold text-danger">
                   {error}
                 </p>
               )}
 
-              <p className="mt-4 flex items-center justify-center gap-2 text-[11px] font-semibold text-black/50">
+              <p className="mt-4 flex items-center justify-center gap-2 text-[11px] font-semibold text-muted-2">
                 <Music2 className="h-3 w-3" />
                 {connected ? 'No signup · just a name' : 'Connecting to server...'}
               </p>
             </div>
 
             <section id="about" className="mt-10 scroll-mt-24">
-              <h2 className="text-2xl font-black tracking-tight text-white">About</h2>
-              <p className="mt-4 text-sm leading-relaxed text-white/55">
+              <h2 className="text-2xl font-black tracking-tight text-ink">About</h2>
+              <p className="mt-4 text-sm leading-relaxed text-muted">
                 Boombox is a private listening room for friends. One person starts a room, everyone joins with a
                 code, and the same audio plays for everyone at the same moment.
               </p>
-              <p className="mt-3 text-xs leading-relaxed text-white/35">
+              <p className="mt-3 text-xs leading-relaxed text-muted-2">
                 Audio only, no video, no signup. Built for small groups who want to share a queue without the
                 noise.
               </p>
@@ -227,10 +230,10 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
           </div>
         </section>
 
-        <section id="features" className="relative border-t border-white/10">
+        <section id="features" className="relative border-t border-line">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-            <h2 className="text-4xl font-black tracking-tight text-white sm:text-5xl">Features</h2>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/45">
+            <h2 className="text-4xl font-black tracking-tight text-ink sm:text-5xl">Features</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
               Everything you need for a shared listening room — without the video, accounts, or drift.
             </p>
 
@@ -238,30 +241,30 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               {FEATURES.map(({ icon: Icon, title, text }) => (
                 <article
                   key={title}
-                  className="rounded-2xl border border-white/5 bg-[#121212] p-5 transition hover:border-[#1ed760]/30 hover:bg-[#151515]"
+                  className="rounded-2xl border border-line bg-panel p-5 transition hover:border-accent-line hover:bg-panel-2"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1ed760]/10 text-[#1ed760]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-5 text-base font-bold text-white">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/45">{text}</p>
+                  <h3 className="mt-5 text-base font-bold text-ink">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="how" className="relative border-t border-white/10">
+        <section id="how" className="relative border-t border-line">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-            <h2 className="text-4xl font-black tracking-tight text-white sm:text-5xl">How it works</h2>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/45">Three steps to a synced room.</p>
+            <h2 className="text-4xl font-black tracking-tight text-ink sm:text-5xl">How it works</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">Three steps to a synced room.</p>
 
             <div className="mt-12 grid gap-8 sm:grid-cols-3">
               {STEPS.map((step) => (
-                <div key={step.number} className="border-t border-white/10 pt-5">
-                  <span className="text-xs font-black tracking-[0.25em] text-[#1ed760]">{step.number}</span>
-                  <h3 className="mt-3 text-lg font-bold text-white">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/45">{step.text}</p>
+                <div key={step.number} className="border-t border-line-strong pt-5">
+                  <span className="text-xs font-black tracking-[0.25em] text-accent-ink">{step.number}</span>
+                  <h3 className="mt-3 text-lg font-bold text-ink">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>
                 </div>
               ))}
             </div>
@@ -269,10 +272,10 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
         </section>
       </main>
 
-      <footer className="border-t border-white/5 px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-xs text-white/30 sm:flex-row">
-          <span className="flex items-center gap-2 font-black tracking-[0.2em] text-white/60">
-            <Headphones className="h-4 w-4 text-[#1ed760]" />
+      <footer className="border-t border-line px-5 py-8 sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-xs text-muted-2 sm:flex-row">
+          <span className="flex items-center gap-2 font-black tracking-[0.2em] text-muted">
+            <Headphones className="h-4 w-4 text-accent-ink" />
             BOOMBOX
           </span>
           <span>Private rooms for friends · audio only</span>

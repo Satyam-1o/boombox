@@ -54,7 +54,7 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`group flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5 transition hover:bg-white/[0.06] ${
+      className={`group flex items-center gap-3 rounded-xl bg-ink/[0.04] px-3 py-2.5 transition hover:bg-ink/[0.07] ${
         isDragging ? 'relative z-10 opacity-80 shadow-2xl' : ''
       }`}
     >
@@ -63,18 +63,18 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
           type="button"
           {...attributes}
           {...listeners}
-          className="shrink-0 cursor-grab touch-none rounded p-0.5 text-white/25 transition hover:text-white/60 active:cursor-grabbing"
+          className="shrink-0 cursor-grab touch-none rounded p-0.5 text-faint transition hover:text-muted active:cursor-grabbing"
           aria-label={`Reorder ${track.title}`}
           title="Drag to reorder"
         >
           <GripVertical className="h-4 w-4" />
         </button>
       )}
-      <span className="w-5 shrink-0 text-center text-xs tabular-nums text-white/25">{index + 1}</span>
+      <span className="w-5 shrink-0 text-center text-xs tabular-nums text-faint">{index + 1}</span>
       <img src={track.thumbnail} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-white/90">{track.title}</p>
-        <p className="truncate text-xs text-white/35">
+        <p className="truncate text-sm font-medium text-ink/90">{track.title}</p>
+        <p className="truncate text-xs text-faint">
           {track.uploader} · {track.addedByName} · {formatTime(track.duration)}
         </p>
       </div>
@@ -82,7 +82,7 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
         type="button"
         onClick={() => onVote(track.id)}
         className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs transition ${
-          voted ? 'bg-[#1ed760]/15 text-[#1ed760]' : 'text-white/40 hover:bg-white/10 hover:text-white'
+          voted ? 'bg-accent-soft text-accent-ink' : 'text-muted-2 hover:bg-ink/10 hover:text-ink'
         }`}
         aria-label={voted ? 'Remove vote' : 'Upvote track'}
       >
@@ -93,7 +93,7 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
         <button
           type="button"
           onClick={() => onRemove(track)}
-          className="shrink-0 rounded-lg p-1.5 text-white/25 transition hover:bg-red-500/10 hover:text-red-400"
+          className="shrink-0 rounded-lg p-1.5 text-faint transition hover:bg-danger-soft hover:text-danger"
           aria-label="Remove track"
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -167,18 +167,18 @@ export function Queue({
   const visibleHistory = showAllHistory ? history : history.slice(0, 3);
 
   return (
-    <section className="rounded-2xl border border-white/5 bg-[#141414] p-4 sm:p-5">
+    <section className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <ListMusic className="h-5 w-5 text-[#1ed760]" />
-          <h3 className="text-base font-semibold text-white">Up next</h3>
-          <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-white/40">{queue.length}</span>
+          <ListMusic className="h-5 w-5 text-accent-ink" />
+          <h3 className="text-base font-semibold text-ink">Up next</h3>
+          <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs text-muted-2">{queue.length}</span>
         </div>
         {canSkip && queue.length > 0 && (
           <button
             type="button"
             onClick={onSkip}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
+            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition hover:bg-ink/10 hover:text-ink"
           >
             <SkipForward className="h-3.5 w-3.5" /> Skip
           </button>
@@ -186,10 +186,10 @@ export function Queue({
       </div>
 
       {queue.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/10 py-10 text-center">
-          <ListMusic className="h-7 w-7 text-white/20" />
-          <p className="text-sm text-white/40">The queue is empty.</p>
-          <p className="text-xs text-white/25">Add a link above to keep the music going.</p>
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-line-strong py-10 text-center">
+          <ListMusic className="h-7 w-7 text-faint" />
+          <p className="text-sm text-muted-2">The queue is empty.</p>
+          <p className="text-xs text-faint">Add a link above to keep the music going.</p>
         </div>
       ) : (
         <DndContext
@@ -226,18 +226,18 @@ export function Queue({
         </DndContext>
       )}
       {history.length > 0 && (
-        <div className="mt-5 border-t border-white/5 pt-4">
+        <div className="mt-5 border-t border-line pt-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <History className="h-4 w-4 text-white/30" />
-              <h3 className="text-sm font-semibold text-white/55">Played previously</h3>
-              <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-white/35">{history.length}</span>
+              <History className="h-4 w-4 text-faint" />
+              <h3 className="text-sm font-semibold text-muted">Played previously</h3>
+              <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs text-faint">{history.length}</span>
             </div>
             {history.length > 3 && (
               <button
                 type="button"
                 onClick={() => setShowAllHistory((value) => !value)}
-                className="text-xs text-white/35 transition hover:text-white"
+                className="text-xs text-faint transition hover:text-ink"
               >
                 {showAllHistory ? 'Show less' : `Show all (${history.length})`}
               </button>
@@ -248,13 +248,13 @@ export function Queue({
             {visibleHistory.map((track, index) => (
               <li
                 key={`${track.id}-${index}`}
-                className="flex items-center gap-3 rounded-xl bg-white/[0.015] px-3 py-2 opacity-70 transition hover:opacity-100"
+                className="flex items-center gap-3 rounded-xl bg-ink/[0.02] px-3 py-2 opacity-70 transition hover:opacity-100"
               >
-                <Check className="h-3.5 w-3.5 shrink-0 text-white/25" />
+                <Check className="h-3.5 w-3.5 shrink-0 text-faint" />
                 <img src={track.thumbnail} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover grayscale" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-white/60">{track.title}</p>
-                  <p className="truncate text-xs text-white/30">
+                  <p className="truncate text-sm text-muted">{track.title}</p>
+                  <p className="truncate text-xs text-faint">
                     Played · {track.addedByName} · {formatTime(track.duration)}
                   </p>
                 </div>
@@ -262,7 +262,7 @@ export function Queue({
                   type="button"
                   onClick={() => readd(track)}
                   title="Add back to the queue"
-                  className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-white/40 transition hover:bg-white/10 hover:text-[#1ed760]"
+                  className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-2 transition hover:bg-ink/10 hover:text-accent-ink"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Replay</span>
@@ -273,7 +273,7 @@ export function Queue({
         </div>
       )}
 
-      {error && <p className="mt-3 text-xs text-red-400">{error}</p>}
+      {error && <p className="mt-3 text-xs text-danger">{error}</p>}
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Participant } from '../../../shared/types';
 import { avatarTone } from '../lib/avatar';
 import { initials } from '../lib/format';
+import { ThemeToggle } from './ThemeToggle';
 
 interface Props {
   code: string;
@@ -38,16 +39,16 @@ export function RoomHeader({
   };
 
   return (
-    <header className="border-b border-white/5 bg-[#0d0d0d]/80 backdrop-blur">
+    <header className="border-b border-line bg-app/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1ed760] text-black">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white">
             <Headphones className="h-5 w-5" />
           </div>
           <div className="leading-tight">
-            <p className="text-sm font-bold tracking-tight text-white">BOOMBOX</p>
-            <p className={`text-[10px] ${connected ? 'text-[#1ed760]' : 'text-red-400'}`}>
-              {connected ? '● Connected' : '● Reconnecting…'}
+            <p className="text-sm font-bold tracking-tight text-ink">BOOMBOX</p>
+            <p className={`text-[10px] ${connected ? 'text-accent-ink' : 'text-danger'}`}>
+              {connected ? '● Connected' : '● Reconnecting...'}
             </p>
           </div>
         </div>
@@ -56,11 +57,11 @@ export function RoomHeader({
           type="button"
           onClick={copyLink}
           title="Copy invite link"
-          className="ml-auto flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm font-medium text-white/80 transition hover:border-[#1ed760]/40 hover:text-white"
+          className="ml-auto flex items-center gap-2 rounded-xl border border-line-strong bg-ink/5 px-3 py-2 text-sm font-medium text-muted transition hover:border-accent hover:text-ink"
         >
-          <span className="text-xs tracking-[0.15em] text-white/40">ROOM</span>
+          <span className="text-xs tracking-[0.15em] text-faint">ROOM</span>
           <span className="font-bold tracking-[0.2em]">{code}</span>
-          {copied ? <Check className="h-3.5 w-3.5 text-[#1ed760]" /> : <Copy className="h-3.5 w-3.5 text-white/40" />}
+          {copied ? <Check className="h-3.5 w-3.5 text-accent-ink" /> : <Copy className="h-3.5 w-3.5 text-faint" />}
         </button>
 
         {isHost && (
@@ -71,8 +72,8 @@ export function RoomHeader({
             title={allowGuestSkip ? 'Guests can skip and reorder tracks' : 'Only the host can skip or reorder'}
             className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
               allowGuestSkip
-                ? 'border-[#1ed760]/40 bg-[#1ed760]/10 text-[#1ed760]'
-                : 'border-white/10 bg-white/5 text-white/50 hover:text-white'
+                ? 'border-accent-line bg-accent-soft text-accent-ink'
+                : 'border-line-strong bg-ink/5 text-muted hover:text-ink'
             }`}
           >
             <SkipForward className="h-3.5 w-3.5" />
@@ -81,7 +82,7 @@ export function RoomHeader({
           </button>
         )}
 
-        <div className="hidden items-center gap-1.5 text-white/35 sm:flex" title={`${participants.length} listeners`}>
+        <div className="hidden items-center gap-1.5 text-faint sm:flex" title={`${participants.length} listeners`}>
           <Users className="h-4 w-4" />
           <span className="text-xs">{participants.length}</span>
         </div>
@@ -92,7 +93,7 @@ export function RoomHeader({
               key={person.id}
               title={`${person.name}${person.id === hostId ? ' (host)' : ''}`}
               className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[10px] font-bold ${
-                person.id === hostId ? 'border-[#1ed760]' : 'border-[#0d0d0d]'
+                person.id === hostId ? 'border-accent' : 'border-app'
               } ${avatarTone(person.name)}`}
             >
               {initials(person.name)}
@@ -100,10 +101,12 @@ export function RoomHeader({
           ))}
         </div>
 
+        <ThemeToggle />
+
         <button
           type="button"
           onClick={onLeave}
-          className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs text-white/40 transition hover:bg-white/5 hover:text-white"
+          className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs text-muted-2 transition hover:bg-ink/5 hover:text-ink"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">Leave</span>

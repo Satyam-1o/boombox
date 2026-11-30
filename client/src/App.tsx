@@ -48,7 +48,7 @@ export default function App() {
   const canReorder = isHost || state.allowGuestSkip;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-app text-ink">
       <RoomHeader
         code={state.code}
         participants={state.participants}
@@ -90,8 +90,8 @@ export default function App() {
 
         <aside className="space-y-5">
           <Chat messages={state.chat} participants={state.participants} onSend={room.sendChat} />
-          <section className="rounded-2xl border border-white/5 bg-[#141414] p-4 sm:p-5">
-            <h3 className="mb-4 text-base font-semibold text-white">Listening ({state.participants.length})</h3>
+          <section className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+            <h3 className="mb-4 text-base font-semibold text-ink">Listening ({state.participants.length})</h3>
             <ul className="space-y-2">
               {state.participants.map((person) => (
                 <li key={person.id} className="flex items-center gap-3">
@@ -100,19 +100,19 @@ export default function App() {
                       person.name,
                     )} ${
                       person.id === state.hostId
-                        ? 'ring-2 ring-[#1ed760]/80 ring-offset-2 ring-offset-[#141414]'
+                        ? 'ring-2 ring-accent ring-offset-2 ring-offset-panel'
                         : ''
                     }`}
                   >
                     {initials(person.name)}
                   </div>
-                  <span className="flex-1 truncate text-sm text-white/75">{person.name}</span>
+                  <span className="flex-1 truncate text-sm text-muted">{person.name}</span>
                   {person.id === state.hostId && (
-                    <span className="flex items-center gap-1 rounded-full bg-[#1ed760]/10 px-2 py-0.5 text-[10px] font-medium text-[#1ed760]">
+                    <span className="flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent-ink">
                       <Crown className="h-3 w-3" /> Host
                     </span>
                   )}
-                  {person.id === room.socketId && <span className="text-[10px] text-white/30">you</span>}
+                  {person.id === room.socketId && <span className="text-[10px] text-faint">you</span>}
                 </li>
               ))}
             </ul>
@@ -121,9 +121,9 @@ export default function App() {
       </main>
 
       {room.notice && (
-        <div className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-white/10 bg-[#222] px-4 py-3 text-sm text-white shadow-2xl">
+        <div className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-line-strong bg-panel-3 px-4 py-3 text-sm text-ink shadow-2xl">
           {room.notice}
-          <button type="button" onClick={room.clearNotice} className="text-white/40 hover:text-white" aria-label="Dismiss">
+          <button type="button" onClick={room.clearNotice} className="text-muted-2 hover:text-ink" aria-label="Dismiss">
             <X className="h-4 w-4" />
           </button>
         </div>

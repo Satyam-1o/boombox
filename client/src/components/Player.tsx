@@ -96,22 +96,20 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
   const progress = total > 0 ? Math.min(100, (display / total) * 100) : 0;
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/5 bg-gradient-to-br from-[#232323] via-[#171717] to-[#101010] p-5 shadow-2xl sm:p-7">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#1ed760]/10 blur-3xl" />
-
+    <section className="relative overflow-hidden rounded-3xl border border-line bg-panel p-5 shadow-2xl shadow-black/20 sm:p-7">
       <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-        <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-[#2a2a2a] shadow-lg sm:h-32 sm:w-32">
+        <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-panel-3 shadow-lg sm:h-32 sm:w-32">
           {track?.thumbnail ? (
             <img src={track.thumbnail} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-[#1ed760]">
+            <div className="flex h-full w-full items-center justify-center text-accent-ink">
               <Headphones className="h-10 w-10" />
             </div>
           )}
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1ed760]">
+          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-ink">
             {effective.preparing && track
               ? 'Preparing audio…'
               : effective.isPlaying && track
@@ -120,10 +118,10 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
                   ? 'Paused'
                   : 'Nothing playing'}
           </p>
-          <h2 className="truncate text-2xl font-bold text-white sm:text-3xl">
+          <h2 className="truncate text-2xl font-bold text-ink sm:text-3xl">
             {track?.title ?? 'Add a link to start the boombox'}
           </h2>
-          <p className="mt-1 truncate text-sm text-white/50">
+          <p className="mt-1 truncate text-sm text-muted">
             {track
               ? effective.preparing
                 ? `${track.uploader} · added by ${track.addedByName} · loading audio`
@@ -135,10 +133,10 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
 
       <div className="relative mt-6">
         <div className="flex items-center gap-3">
-          <span className="w-10 text-right text-xs tabular-nums text-white/40">{formatTime(display)}</span>
+          <span className="w-10 text-right text-xs tabular-nums text-muted-2">{formatTime(display)}</span>
           <div className="relative flex-1">
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full rounded-full bg-[#1ed760] transition-[width] duration-300" style={{ width: `${progress}%` }} />
+            <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
+              <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${progress}%` }} />
             </div>
             <input
               type="range"
@@ -158,11 +156,11 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
               onKeyUp={() => track && onSeek(seekRef.current)}
             />
           </div>
-          <span className="w-10 text-xs tabular-nums text-white/40">{formatTime(total)}</span>
+          <span className="w-10 text-xs tabular-nums text-muted-2">{formatTime(total)}</span>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <div className="hidden items-center gap-2 text-white/40 sm:flex">
+          <div className="hidden items-center gap-2 text-muted-2 sm:flex">
             <Volume2 className="h-4 w-4" />
             <input
               type="range"
@@ -172,7 +170,7 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
               value={volume}
               onChange={(event) => setVolume(Number(event.target.value))}
               aria-label="Volume"
-              className="h-1 w-24 cursor-pointer accent-[#1ed760]"
+              className="h-1 w-24 cursor-pointer accent-accent"
             />
           </div>
 
@@ -181,7 +179,7 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
               type="button"
               onClick={onToggle}
               disabled={!track}
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1ed760] text-black transition hover:scale-105 hover:bg-[#3be477] disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white transition hover:scale-105 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
               aria-label={effective.isPlaying ? 'Pause' : 'Play'}
             >
               {effective.isPlaying ? (
@@ -195,7 +193,7 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
                 type="button"
                 onClick={onSkip}
                 disabled={!track}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-25"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition hover:bg-ink/10 hover:text-ink disabled:opacity-25"
                 aria-label="Skip track"
                 title="Skip track"
               >
@@ -211,13 +209,13 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
           <button
             type="button"
             onClick={() => audioRef.current?.play().then(() => setBlocked(false)).catch(() => {})}
-            className="mt-4 w-full rounded-xl border border-[#1ed760]/40 bg-[#1ed760]/10 px-4 py-2 text-sm font-medium text-[#1ed760] hover:bg-[#1ed760]/20"
+            className="mt-4 w-full rounded-xl border border-accent-line bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent/20"
           >
             Tap here to enable audio
           </button>
         )}
         {loadFailed && (
-          <p className="mt-4 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-2 text-sm text-red-300">
+          <p className="mt-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-2 text-sm text-danger">
             Audio could not be loaded for this video. It may be unavailable — try a different link.
           </p>
         )}

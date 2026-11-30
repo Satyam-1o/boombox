@@ -23,32 +23,32 @@ export function AddTrackForm({ onAdd }: Props) {
   };
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-white/5 bg-[#161616] p-4">
+    <form onSubmit={submit} className="rounded-2xl border border-line bg-panel p-4">
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
-          <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+          <Link2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" />
           <input
             value={url}
             onChange={(event) => {
               setUrl(event.target.value);
               setError(null);
             }}
-            placeholder="Paste a YouTube link…"
+            placeholder="Paste a YouTube link..."
             aria-label="YouTube link"
-            className="w-full rounded-xl border border-white/10 bg-[#0d0d0d] py-3 pl-10 pr-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-[#1ed760]/60 focus:ring-2 focus:ring-[#1ed760]/10"
+            className="w-full rounded-xl border border-line-strong bg-panel-2 py-3 pl-10 pr-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-accent focus:ring-2 focus:ring-accent/15"
           />
         </div>
         <button
           type="submit"
           disabled={!url.trim() || busy}
-          className="flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#1ed760] disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
           Add to queue
         </button>
       </div>
-      {error && <p className="mt-2 text-xs text-red-400">{error}</p>}
-      <p className="mt-2 text-xs text-white/30">Everyone in the room can add tracks. The first one starts automatically.</p>
+      {error && <p className="mt-2 text-xs text-danger">{error}</p>}
+      <p className="mt-2 text-xs text-faint">Everyone in the room can add tracks. The first one starts automatically.</p>
     </form>
   );
 }
