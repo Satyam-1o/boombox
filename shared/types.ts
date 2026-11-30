@@ -30,6 +30,7 @@ export interface PlaybackState {
   isPlaying: boolean;
   position: number;
   updatedAt: number;
+  preparing: boolean;
 }
 
 export interface RoomState {
@@ -49,6 +50,7 @@ export interface PlaybackSync {
   position: number;
   updatedAt: number;
   duration: number;
+  preparing: boolean;
 }
 
 export type Ack<T = undefined> =

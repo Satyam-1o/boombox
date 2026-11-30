@@ -57,6 +57,7 @@ export function useRoom() {
           position: next.playback.position,
           updatedAt: next.playback.updatedAt,
           duration: next.currentTrack?.duration ?? 0,
+          preparing: next.playback.preparing,
         });
       }
     };

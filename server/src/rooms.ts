@@ -28,7 +28,7 @@ export class RoomStore {
       queue: [],
       history: [],
       chat: [],
-      playback: { trackId: null, isPlaying: false, position: 0, updatedAt: Date.now() },
+      playback: { trackId: null, isPlaying: false, position: 0, updatedAt: Date.now(), preparing: false },
     };
     this.rooms.set(code, room);
     return room;
@@ -56,11 +56,17 @@ export function positionOf(room: Room): number {
   return duration > 0 ? Math.min(next, duration) : next;
 }
 
-export function syncPlayback(room: Room, isPlaying: boolean, position: number): void {
+export function syncPlayback(
+  room: Room,
+  isPlaying: boolean,
+  position: number,
+  preparing = false,
+): void {
   room.playback.isPlaying = isPlaying;
   room.playback.position = position;
   room.playback.updatedAt = Date.now();
   room.playback.trackId = room.currentTrack?.id ?? null;
+  room.playback.preparing = preparing;
 }
 
 export function pushChat(room: Room, message: ChatMessage): void {
@@ -82,8 +88,9 @@ export function advance(room: Room): boolean {
     return false;
   }
 
+  // The caller prepares the audio before flipping isPlaying, so the clock never runs ahead.
   room.currentTrack = next;
-  syncPlayback(room, true, 0);
+  syncPlayback(room, false, 0, true);
   return true;
 }
 

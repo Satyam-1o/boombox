@@ -22,21 +22,27 @@ async function ensureAudio(id: string): Promise<string> {
 
   const task = (async () => {
     await mkdir(CACHE_DIR, { recursive: true });
-    await ytdlp(
-      `https://www.youtube.com/watch?v=${id}`,
-      ytdlpOptions({
-        format: 'bestaudio/best',
-        extractAudio: true,
-        audioFormat: 'mp3',
-        audioQuality: '3',
-        output: join(CACHE_DIR, `${id}.%(ext)s`),
-        noPlaylist: true,
-        noWarnings: true,
-        retries: 2,
-      }),
-    );
-    if (!existsSync(target)) throw new Error('Extraction finished without an audio file.');
-    return target;
+    try {
+      await ytdlp(
+        `https://www.youtube.com/watch?v=${id}`,
+        ytdlpOptions({
+          format: 'bestaudio/best',
+          extractAudio: true,
+          audioFormat: 'mp3',
+          audioQuality: '3',
+          output: join(CACHE_DIR, `${id}.%(ext)s`),
+          noPlaylist: true,
+          noWarnings: true,
+          retries: 2,
+        }),
+      );
+      if (!existsSync(target)) throw new Error('Extraction finished without an audio file.');
+      return target;
+    } catch (error) {
+      // A failed extraction may have left a partial file behind.
+      if (existsSync(target)) await unlink(target).catch(() => {});
+      throw error;
+    }
   })();
 
   pending.set(id, task);
@@ -47,15 +53,17 @@ async function ensureAudio(id: string): Promise<string> {
   }
 }
 
+/** Warm the cache before playback starts, so clients never wait for extraction. */
+export async function prepareAudio(id: string): Promise<string> {
+  return ensureAudio(id);
+}
+
 /** Serve a cached/transcoded audio file with byte-range support for seeking. */
 export async function streamAudio(id: string, req: Request, res: Response): Promise<void> {
   let path: string;
   try {
     path = await ensureAudio(id);
   } catch (error) {
-    // A failed extraction may have left a partial file behind.
-    const partial = audioPath(id);
-    if (existsSync(partial)) await unlink(partial).catch(() => {});
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[audio] failed for ${id}:`, message);
     if (!res.headersSent) {

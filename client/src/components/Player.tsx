@@ -31,6 +31,7 @@ export function Player({ track, playback, sync, isHost, onToggle, onSkip, onSeek
       position: playback.position,
       updatedAt: playback.updatedAt,
       duration: track?.duration ?? 0,
+      preparing: playback.preparing,
     };
     if (!sync || sync.trackId !== fromState.trackId) return fromState;
     return sync.updatedAt >= fromState.updatedAt ? sync : fromState;
@@ -70,7 +71,7 @@ export function Player({ track, playback, sync, isHost, onToggle, onSkip, onSeek
       audio.play().then(() => setBlocked(false)).catch(() => setBlocked(true));
     } else {
       audio.pause();
-      setBlocked(false);
+      if (!effective.preparing) setBlocked(false);
     }
   }, [effective.trackId, effective.isPlaying, effective.position, effective.updatedAt, track?.id]);
 
@@ -111,13 +112,23 @@ export function Player({ track, playback, sync, isHost, onToggle, onSkip, onSeek
 
         <div className="min-w-0 flex-1">
           <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1ed760]">
-            {effective.isPlaying && track ? 'Now playing' : track ? 'Paused' : 'Nothing playing'}
+            {effective.preparing && track
+              ? 'Preparing audio…'
+              : effective.isPlaying && track
+                ? 'Now playing'
+                : track
+                  ? 'Paused'
+                  : 'Nothing playing'}
           </p>
           <h2 className="truncate text-2xl font-bold text-white sm:text-3xl">
             {track?.title ?? 'Add a link to start the boombox'}
           </h2>
           <p className="mt-1 truncate text-sm text-white/50">
-            {track ? `${track.uploader} · added by ${track.addedByName}` : 'Paste a YouTube link below and everyone will hear it in sync.'}
+            {track
+              ? effective.preparing
+                ? `${track.uploader} · added by ${track.addedByName} · loading audio`
+                : `${track.uploader} · added by ${track.addedByName}`
+              : 'Paste a YouTube link below and everyone will hear it in sync.'}
           </p>
         </div>
       </div>
@@ -214,11 +225,16 @@ export function Player({ track, playback, sync, isHost, onToggle, onSkip, onSeek
 
       <audio
         ref={audioRef}
-        preload="metadata"
+        preload="auto"
         onTimeUpdate={(event) => setDisplay(event.currentTarget.currentTime)}
         onLoadedMetadata={() => {
           setMediaDuration(audioRef.current?.duration || 0);
           alignToServer();
+        }}
+        onCanPlay={() => {
+          const audio = audioRef.current;
+          if (!audio || !track || effective.trackId !== track.id || !effective.isPlaying) return;
+          if (audio.paused) audio.play().then(() => setBlocked(false)).catch(() => {});
         }}
         onEnded={() => {
           setDisplay(total);
@@ -228,6 +244,7 @@ export function Player({ track, playback, sync, isHost, onToggle, onSkip, onSeek
           if (track) setLoadFailed(true);
         }}
       />
+
     </section>
   );
 }

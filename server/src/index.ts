@@ -5,7 +5,7 @@ import express from 'express';
 import { createServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/types.js';
-import { streamAudio } from './audio.js';
+import { prepareAudio, streamAudio } from './audio.js';
 import { advance, positionOf, pushChat, snapshot, syncPlayback, RoomStore, type Room } from './rooms.js';
 import { getVideoInfo } from './youtube.js';
 
@@ -64,6 +64,37 @@ function broadcast(room: Room): void {
 function roomFor(socket: AppSocket): Room | undefined {
   const code = dataOf(socket).roomCode;
   return code ? store.get(code) : undefined;
+}
+
+/** Start the playback clock only once the audio file is actually available. */
+async function startPreparedTrack(room: Room, trackId: string): Promise<void> {
+  try {
+    await prepareAudio(trackId);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[audio] prepare failed for ${trackId}:`, message);
+    const current = store.get(room.code);
+    if (current?.currentTrack?.id === trackId) {
+      syncPlayback(current, false, 0, false);
+      io.to(room.code).emit('notice', 'Could not load audio for this track. Try another link.');
+      broadcast(current);
+    }
+    return;
+  }
+
+  const current = store.get(room.code);
+  if (!current || current.currentTrack?.id !== trackId) return;
+  syncPlayback(current, true, 0, false);
+  broadcast(current);
+}
+
+/** Warm a queued track's cache in the background so skips feel instant. */
+function warmTrack(roomCode: string, trackId: string): void {
+  void prepareAudio(trackId).catch((error) => {
+    const message = error instanceof Error ? error.message : String(error);
+    const room = store.get(roomCode);
+    if (room) console.error(`[audio] warm failed for ${trackId} in ${roomCode}:`, message);
+  });
 }
 
 function joinRoom(socket: AppSocket, room: Room): void {
@@ -140,6 +171,7 @@ io.on('connection', (socket) => {
     try {
       const info = await getVideoInfo(url);
       const participant = room.participants.find((p) => p.id === socket.id);
+      let preparingId: string | null = null;
       if (!room.currentTrack && room.queue.length === 0) {
         room.currentTrack = {
           ...info,
@@ -148,7 +180,8 @@ io.on('connection', (socket) => {
           addedAt: Date.now(),
           votes: [],
         };
-        syncPlayback(room, true, 0);
+        syncPlayback(room, false, 0, true);
+        preparingId = info.id;
       } else {
         if (room.currentTrack?.id === info.id || room.queue.some((t) => t.id === info.id)) {
           ack({ ok: false, error: 'That track is already in the room.' });
@@ -165,9 +198,11 @@ io.on('connection', (socket) => {
           addedAt: Date.now(),
           votes: [],
         });
+        warmTrack(room.code, info.id);
       }
       broadcast(room);
       ack({ ok: true });
+      if (preparingId) void startPreparedTrack(room, preparingId);
     } catch (error) {
       ack({ ok: false, error: error instanceof Error ? error.message : 'Failed to add track.' });
     }
@@ -212,16 +247,28 @@ io.on('connection', (socket) => {
       ack({ ok: false, error: 'Only the host can skip.' });
       return;
     }
+    const next = room.queue[0];
     advance(room);
     broadcast(room);
     ack({ ok: true });
+    if (next && room.currentTrack?.id === next.id) void startPreparedTrack(room, next.id);
   });
 
   socket.on('playback:toggle', () => {
     const room = roomFor(socket);
     if (!room) return;
     if (!room.currentTrack) {
+      const next = room.queue[0];
+      if (!next) return;
       if (!advance(room)) return;
+      broadcast(room);
+      const nextId = next.id;
+      const current = room.currentTrack as typeof next | null;
+      if (current && current.id === nextId) void startPreparedTrack(room, nextId);
+      return;
+    } else if (room.playback.preparing) {
+      // The track is still loading; don't start the clock ahead of the audio file.
+      return;
     } else {
       syncPlayback(room, !room.playback.isPlaying, positionOf(room));
     }
@@ -269,8 +316,10 @@ setInterval(() => {
     const duration = room.currentTrack?.duration ?? 0;
 
     if (room.playback.isPlaying && duration > 0 && position >= duration - 0.05) {
+      const next = room.queue[0];
       advance(room);
       broadcast(room);
+      if (next && room.currentTrack?.id === next.id) void startPreparedTrack(room, next.id);
       continue;
     }
 
@@ -280,6 +329,7 @@ setInterval(() => {
       position,
       updatedAt: Date.now(),
       duration,
+      preparing: room.playback.preparing,
     });
   }
 }, 1000).unref();
