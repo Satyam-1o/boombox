@@ -93,15 +93,6 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
             <span className="text-sm font-black tracking-[0.25em] text-white">BOOMBOX</span>
           </div>
 
-          <nav className="hidden items-center gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-white/40 md:flex">
-            <a href="#features" className="transition hover:text-white">
-              Features
-            </a>
-            <a href="#how" className="transition hover:text-white">
-              How it works
-            </a>
-          </nav>
-
           <span
             className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] ${
               connected ? 'border-[#1ed760]/30 text-[#1ed760]' : 'border-red-400/30 text-red-300'
@@ -236,40 +227,36 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
           </div>
         </section>
 
-        <section id="features" className="relative mx-auto max-w-6xl scroll-mt-24 px-5 pb-20 sm:px-8">
-          <div className="mb-8 flex items-end justify-between gap-6">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#1ed760]">Features</p>
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">
-                Built for listening together
-              </h2>
-            </div>
-          </div>
+        <section id="features" className="relative border-t border-white/10">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+            <h2 className="text-4xl font-black tracking-tight text-white sm:text-5xl">Features</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/45">
+              Everything you need for a shared listening room — without the video, accounts, or drift.
+            </p>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <article
-                key={title}
-                className="rounded-2xl border border-white/5 bg-[#121212] p-5 transition hover:border-[#1ed760]/30 hover:bg-[#151515]"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1ed760]/10 text-[#1ed760]">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-5 text-base font-bold text-white">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/45">{text}</p>
-              </article>
-            ))}
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {FEATURES.map(({ icon: Icon, title, text }) => (
+                <article
+                  key={title}
+                  className="rounded-2xl border border-white/5 bg-[#121212] p-5 transition hover:border-[#1ed760]/30 hover:bg-[#151515]"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1ed760]/10 text-[#1ed760]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-5 text-base font-bold text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/45">{text}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
-        <section id="how" className="relative mx-auto max-w-6xl scroll-mt-24 px-5 pb-24 sm:px-8">
-          <div className="rounded-3xl border border-white/5 bg-gradient-to-br from-[#151515] to-[#0f0f0f] p-7 sm:p-10">
-            <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#1ed760]">How it works</p>
-            <h2 className="mt-3 max-w-xl text-3xl font-black tracking-tight text-white sm:text-4xl">
-              Three steps to a synced room
-            </h2>
+        <section id="how" className="relative border-t border-white/10">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+            <h2 className="text-4xl font-black tracking-tight text-white sm:text-5xl">How it works</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-white/45">Three steps to a synced room.</p>
 
-            <div className="mt-10 grid gap-8 sm:grid-cols-3">
+            <div className="mt-12 grid gap-8 sm:grid-cols-3">
               {STEPS.map((step) => (
                 <div key={step.number} className="border-t border-white/10 pt-5">
                   <span className="text-xs font-black tracking-[0.25em] text-[#1ed760]">{step.number}</span>
