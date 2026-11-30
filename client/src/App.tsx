@@ -43,6 +43,7 @@ export default function App() {
 
   const state = room.state;
   const isHost = room.socketId === state.hostId;
+  const canSkip = isHost || state.allowGuestSkip;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white">
@@ -50,7 +51,10 @@ export default function App() {
         code={state.code}
         participants={state.participants}
         hostId={state.hostId}
+        isHost={isHost}
+        allowGuestSkip={state.allowGuestSkip}
         connected={room.connected}
+        onToggleGuestSkip={room.setGuestSkip}
         onLeave={room.leaveRoom}
       />
 
@@ -60,7 +64,7 @@ export default function App() {
             track={state.currentTrack}
             playback={state.playback}
             sync={room.sync}
-            isHost={isHost}
+            canSkip={canSkip}
             onToggle={room.toggle}
             onSkip={room.skip}
             onSeek={room.seek}
@@ -72,6 +76,7 @@ export default function App() {
             history={state.history}
             socketId={room.socketId}
             hostId={state.hostId}
+            canSkip={canSkip}
             onVote={room.vote}
             onRemove={room.removeTrack}
             onSkip={room.skip}

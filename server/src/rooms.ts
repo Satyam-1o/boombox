@@ -23,6 +23,7 @@ export class RoomStore {
     const room: Room = {
       code,
       hostId: host.id,
+      allowGuestSkip: false,
       participants: [host],
       currentTrack: null,
       queue: [],
@@ -99,6 +100,7 @@ export function snapshot(room: Room): RoomState {
   return {
     code: room.code,
     hostId: room.hostId,
+    allowGuestSkip: room.allowGuestSkip,
     participants: room.participants.map((p) => ({ ...p })),
     currentTrack: room.currentTrack ? { ...room.currentTrack } : null,
     queue: [...room.queue]

@@ -1,4 +1,4 @@
-import { Check, Copy, Headphones, LogOut, Users } from 'lucide-react';
+import { Check, Copy, Headphones, LogOut, SkipForward, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { Participant } from '../../../shared/types';
 import { initials } from '../lib/format';
@@ -7,11 +7,23 @@ interface Props {
   code: string;
   participants: Participant[];
   hostId: string;
+  isHost: boolean;
+  allowGuestSkip: boolean;
   connected: boolean;
+  onToggleGuestSkip: (allow: boolean) => void;
   onLeave: () => void;
 }
 
-export function RoomHeader({ code, participants, hostId, connected, onLeave }: Props) {
+export function RoomHeader({
+  code,
+  participants,
+  hostId,
+  isHost,
+  allowGuestSkip,
+  connected,
+  onToggleGuestSkip,
+  onLeave,
+}: Props) {
   const [copied, setCopied] = useState(false);
 
   const copyLink = async () => {
@@ -49,6 +61,24 @@ export function RoomHeader({ code, participants, hostId, connected, onLeave }: P
           <span className="font-bold tracking-[0.2em]">{code}</span>
           {copied ? <Check className="h-3.5 w-3.5 text-[#1ed760]" /> : <Copy className="h-3.5 w-3.5 text-white/40" />}
         </button>
+
+        {isHost && (
+          <button
+            type="button"
+            onClick={() => onToggleGuestSkip(!allowGuestSkip)}
+            aria-pressed={allowGuestSkip}
+            title={allowGuestSkip ? 'Guests can skip tracks' : 'Only the host can skip'}
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
+              allowGuestSkip
+                ? 'border-[#1ed760]/40 bg-[#1ed760]/10 text-[#1ed760]'
+                : 'border-white/10 bg-white/5 text-white/50 hover:text-white'
+            }`}
+          >
+            <SkipForward className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Guests can skip</span>
+            <span className="font-bold">{allowGuestSkip ? 'On' : 'Off'}</span>
+          </button>
+        )}
 
         <div className="hidden items-center gap-1.5 text-white/35 sm:flex" title={`${participants.length} listeners`}>
           <Users className="h-4 w-4" />

@@ -36,6 +36,7 @@ export interface PlaybackState {
 export interface RoomState {
   code: string;
   hostId: string;
+  allowGuestSkip: boolean;
   participants: Participant[];
   currentTrack: Track | null;
   queue: Track[];
@@ -63,6 +64,7 @@ export interface ClientToServerEvents {
   'room:create': (name: string, ack: AckFn<string>) => void;
   'room:join': (payload: { code: string; name: string }, ack: AckFn<string>) => void;
   'room:leave': () => void;
+  'room:setGuestSkip': (allow: boolean, ack: AckFn) => void;
   'track:add': (url: string, ack: AckFn) => void;
   'track:vote': (trackId: string) => void;
   'track:remove': (trackId: string, ack: AckFn) => void;

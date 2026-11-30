@@ -8,14 +8,14 @@ interface Props {
   track: Track | null;
   playback: PlaybackState;
   sync: PlaybackSync | null;
-  isHost: boolean;
+  canSkip: boolean;
   onToggle: () => void;
   onSkip: () => void;
   onSeek: (position: number) => void;
   onEnded: (trackId: string) => void;
 }
 
-export function Player({ track, playback, sync, isHost, onToggle, onSkip, onSeek, onEnded }: Props) {
+export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSeek, onEnded }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const seekRef = useRef(0);
   const [display, setDisplay] = useState(0);
@@ -190,14 +190,14 @@ export function Player({ track, playback, sync, isHost, onToggle, onSkip, onSeek
                 <Play className="ml-0.5 h-6 w-6 fill-current" />
               )}
             </button>
-            {isHost && (
+            {canSkip && (
               <button
                 type="button"
                 onClick={onSkip}
                 disabled={!track}
                 className="flex h-10 w-10 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-25"
                 aria-label="Skip track"
-                title="Skip (host only)"
+                title="Skip track"
               >
                 <SkipForward className="h-5 w-5" />
               </button>

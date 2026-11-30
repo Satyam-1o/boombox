@@ -8,13 +8,14 @@ interface Props {
   history: Track[];
   socketId?: string;
   hostId: string;
+  canSkip: boolean;
   onVote: (trackId: string) => void;
   onRemove: (trackId: string) => Promise<string | null>;
   onSkip: () => void;
   onReadd: (url: string) => Promise<string | null>;
 }
 
-export function Queue({ queue, history, socketId, hostId, onVote, onRemove, onSkip, onReadd }: Props) {
+export function Queue({ queue, history, socketId, hostId, canSkip, onVote, onRemove, onSkip, onReadd }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [showAllHistory, setShowAllHistory] = useState(false);
   const isHost = socketId === hostId;
@@ -44,7 +45,7 @@ export function Queue({ queue, history, socketId, hostId, onVote, onRemove, onSk
           <h3 className="text-base font-semibold text-white">Up next</h3>
           <span className="rounded-full bg-white/5 px-2 py-0.5 text-xs text-white/40">{queue.length}</span>
         </div>
-        {isHost && queue.length > 0 && (
+        {canSkip && queue.length > 0 && (
           <button
             type="button"
             onClick={onSkip}

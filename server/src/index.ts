@@ -162,6 +162,27 @@ io.on('connection', (socket) => {
 
   socket.on('room:leave', () => leaveRoom(socket));
 
+  socket.on('room:setGuestSkip', (allow, ack) => {
+    const room = roomFor(socket);
+    if (!room) {
+      ack({ ok: false, error: 'Join a room first.' });
+      return;
+    }
+    if (room.hostId !== socket.id) {
+      ack({ ok: false, error: 'Only the host can change this setting.' });
+      return;
+    }
+    room.allowGuestSkip = Boolean(allow);
+    broadcast(room);
+    io.to(room.code).emit(
+      'notice',
+      room.allowGuestSkip
+        ? 'The host allowed everyone to skip tracks.'
+        : 'Only the host can skip tracks now.',
+    );
+    ack({ ok: true });
+  });
+
   socket.on('track:add', async (url, ack) => {
     const room = roomFor(socket);
     if (!room) {
@@ -243,8 +264,12 @@ io.on('connection', (socket) => {
 
   socket.on('track:skip', (ack) => {
     const room = roomFor(socket);
-    if (!room || room.hostId !== socket.id) {
-      ack({ ok: false, error: 'Only the host can skip.' });
+    if (!room) {
+      ack({ ok: false, error: 'Join a room first.' });
+      return;
+    }
+    if (room.hostId !== socket.id && !room.allowGuestSkip) {
+      ack({ ok: false, error: 'Only the host can skip right now.' });
       return;
     }
     const next = room.queue[0];

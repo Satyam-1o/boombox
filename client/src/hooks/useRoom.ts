@@ -107,6 +107,10 @@ export function useRoom() {
   }, []);
 
   const addTrack = useCallback(async (url: string) => errorMessage(await request('track:add', url)), []);
+  const setGuestSkip = useCallback(
+    async (allow: boolean) => errorMessage(await request('room:setGuestSkip', allow)),
+    [],
+  );
   const vote = useCallback((trackId: string) => socket.emit('track:vote', trackId), []);
   const removeTrack = useCallback(async (trackId: string) => errorMessage(await request('track:remove', trackId)), []);
   const skip = useCallback(async () => errorMessage(await request('track:skip')), []);
@@ -126,6 +130,7 @@ export function useRoom() {
     joinRoom,
     leaveRoom,
     addTrack,
+    setGuestSkip,
     vote,
     removeTrack,
     skip,
