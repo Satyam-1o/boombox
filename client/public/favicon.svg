@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1db954" />
+  <rect width="64" height="64" rx="14" fill="#7c3aed" />
   <text
     x="26"
     y="47"
@@ -7,7 +7,7 @@
     font-family="Outfit, system-ui, sans-serif"
     font-size="42"
     font-weight="800"
-    fill="#0a0a0a"
+    fill="#ffffff"
   >b</text>
-  <circle cx="45" cy="44.5" r="3.6" fill="#0a0a0a" />
+  <circle cx="45" cy="44.5" r="3.6" fill="#ffffff" />
 </svg>

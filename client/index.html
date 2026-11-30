@@ -17,7 +17,7 @@
         document
           .querySelector('meta[name="theme-color"]')
           ?.setAttribute('content', light ? '#f3f0e6' : '#0a0a0a');
-        const accents = ['green', 'violet', 'blue', 'orange'];
+        const accents = ['purple', 'green', 'blue', 'orange'];
         const saved = localStorage.getItem('boombox-accent');
         if (saved && accents.includes(saved)) document.documentElement.dataset.accent = saved;
       })();

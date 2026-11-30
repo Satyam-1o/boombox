@@ -12,8 +12,8 @@
   --faint: rgb(255 255 255 / 0.22);
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.14);
-  --accent: #1db954;
-  --accent-contrast: #08130a;
+  --accent: #7c3aed;
+  --accent-contrast: #ffffff;
   --accent-hover: color-mix(in srgb, var(--accent) 82%, white);
   --accent-ink: color-mix(in srgb, var(--accent) 60%, white);
   --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
@@ -49,7 +49,7 @@ html.light {
   --accent-contrast: #08130a;
 }
 
-[data-accent="violet"] {
+[data-accent="purple"] {
   --accent: #7c3aed;
   --accent-contrast: #ffffff;
 }

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 const ACCENTS = [
+  { id: 'purple', label: 'Purple', color: '#7c3aed' },
   { id: 'green', label: 'Spotify green', color: '#1db954' },
-  { id: 'violet', label: 'Violet', color: '#7c3aed' },
   { id: 'blue', label: 'Blue', color: '#2563eb' },
   { id: 'orange', label: 'Orange', color: '#f97316' },
 ] as const;
@@ -11,7 +11,7 @@ type AccentId = (typeof ACCENTS)[number]['id'];
 
 function readAccent(): AccentId {
   const value = document.documentElement.dataset.accent;
-  return ACCENTS.find((accent) => accent.id === value)?.id ?? 'green';
+  return ACCENTS.find((accent) => accent.id === value)?.id ?? 'purple';
 }
 
 export function AccentPicker() {
