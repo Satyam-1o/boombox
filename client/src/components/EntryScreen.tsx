@@ -117,14 +117,6 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span
-              className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.15em] ${
-                connected ? 'border-accent-line text-accent-ink' : 'border-danger-line text-danger'
-              }`}
-            >
-              <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-accent' : 'bg-danger'}`} />
-              {connected ? 'Online' : 'Connecting'}
-            </span>
             <InstallButton compact />
             <AccentPicker />
             <ThemeToggle />
