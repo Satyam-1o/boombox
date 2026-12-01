@@ -109,9 +109,8 @@ export function HostControls({ locked, hasPasscode, onSetLocked, onSetPasscode }
               }`}
             >
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] text-black shadow transition ${
-                  locked ? 'translate-x-5' : 'translate-x-0'
-                }`}
+                className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] text-black shadow transition-transform duration-200"
+                style={{ transform: locked ? 'translateX(20px)' : 'translateX(0px)' }}
               >
                 {locked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
               </span>

@@ -5,7 +5,6 @@ import { avatarTone } from '../lib/avatar';
 import { initials } from '../lib/format';
 import { AccentPicker } from './AccentPicker';
 import { HostControls } from './HostControls';
-import { InstallButton } from './InstallButton';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -131,7 +130,6 @@ export function RoomHeader({
           ))}
         </div>
 
-        <InstallButton />
         <AccentPicker />
         <ThemeToggle />
 
