@@ -2,6 +2,8 @@
 
 A collaborative, audio-only listening room. Create a room, share the code, paste YouTube links, and everyone hears the same track in sync. Add up to 10 links at once or import a playlist (first 10 tracks). Played tracks stay visible in a "Played previously" section with a one-click Replay button. Hosts can lock a room, set a join passcode, remove listeners, and let guests manage the queue. Boombox is also an installable PWA with a cached app shell for offline launches.
 
+![Boombox home page](docs/home.png)
+
 ## Run it
 
 Requirements: Node 20+, `ffmpeg` available on `PATH`. `yt-dlp` is installed automatically by the `yt-dlp-exec` npm package.
