@@ -51,7 +51,7 @@ export function RoomHeader({
   };
 
   return (
-    <header className="border-b border-line bg-app/80 backdrop-blur">
+    <header className="relative z-40 border-b border-line bg-app/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
         <div className="flex items-center gap-2.5">
           <div className="leading-tight">
