@@ -139,4 +139,4 @@ The script rebuilds and restarts the app without reinstalling anything twice whe
 
 ## Security note
 
-This is intended for private use with friends. Before exposing it publicly, add rate limiting on track submissions and consider a room password — otherwise anyone with the URL can join and trigger server-side audio downloads. Extracting YouTube audio is also a terms-of-service gray area.
+This is intended for private use with friends. Boombox now includes per-listener rate limits on chat and track submissions, and hosts can lock a room or require a join passcode. These are best-effort measures for a trusted group — there is still no user authentication, and anyone who reaches the app can create their own room and trigger server-side audio downloads. Extracting YouTube audio is also a terms-of-service gray area.

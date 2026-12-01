@@ -2,14 +2,21 @@ import { io, type Socket } from 'socket.io-client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   Ack,
+  AckErrorCode,
   AddTracksResult,
   ClientToServerEvents,
   PlaybackSync,
+  RoomCredentials,
   RoomState,
   ServerToClientEvents,
 } from '../../../shared/types';
 
 type AppSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
+
+export interface RoomError {
+  message: string;
+  code?: AckErrorCode;
+}
 
 const socket: AppSocket = io({
   autoConnect: true,
@@ -17,6 +24,33 @@ const socket: AppSocket = io({
   reconnectionDelay: 500,
   reconnectionDelayMax: 3000,
 });
+
+/** Member tokens let a listener reconnect to a locked room; scoped to the browser tab. */
+const TOKEN_PREFIX = 'boombox-token:';
+
+function readToken(code: string): string | undefined {
+  try {
+    return sessionStorage.getItem(TOKEN_PREFIX + code) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeToken(code: string, token: string): void {
+  try {
+    sessionStorage.setItem(TOKEN_PREFIX + code, token);
+  } catch {
+    /* Storage can be unavailable in private modes; reconnect just falls back to a fresh identity. */
+  }
+}
+
+function clearToken(code: string): void {
+  try {
+    sessionStorage.removeItem(TOKEN_PREFIX + code);
+  } catch {
+    /* ignore */
+  }
+}
 
 function request<T = undefined>(event: keyof ClientToServerEvents, ...args: unknown[]): Promise<Ack<T>> {
   return new Promise((resolve) => {
@@ -27,6 +61,10 @@ function request<T = undefined>(event: keyof ClientToServerEvents, ...args: unkn
 
 function errorMessage(res: Ack<unknown>): string | null {
   return res.ok ? null : res.error;
+}
+
+function roomError(res: Ack<unknown>): RoomError | null {
+  return res.ok ? null : { message: res.error, code: res.code };
 }
 
 export function useRoom() {
@@ -40,11 +78,8 @@ export function useRoom() {
     const onConnectionChange = () => {
       setConnected(socket.connected);
       if (socket.connected && lastRoom.current) {
-        socket.emit(
-          'room:join',
-          { code: lastRoom.current.code, name: lastRoom.current.name },
-          () => {},
-        );
+        const { code, name } = lastRoom.current;
+        socket.emit('room:join', { code, name, token: readToken(code) }, () => {});
       }
     };
     const onState = (next: RoomState) => {
@@ -64,6 +99,13 @@ export function useRoom() {
     };
     const onSync = (next: PlaybackSync) => setSync(next);
     const onNotice = (message: string) => setNotice(message);
+    const onKicked = (message: string) => {
+      if (lastRoom.current) clearToken(lastRoom.current.code);
+      lastRoom.current = null;
+      setState(null);
+      setSync(null);
+      setNotice(message);
+    };
 
     socket.on('connect', onConnectionChange);
     socket.on('disconnect', onConnectionChange);
@@ -72,6 +114,7 @@ export function useRoom() {
     socket.on('room:state', onState);
     socket.on('playback:sync', onSync);
     socket.on('notice', onNotice);
+    socket.on('room:kicked', onKicked);
 
     return () => {
       socket.off('connect', onConnectionChange);
@@ -79,6 +122,7 @@ export function useRoom() {
       socket.off('room:state', onState);
       socket.off('playback:sync', onSync);
       socket.off('notice', onNotice);
+      socket.off('room:kicked', onKicked);
     };
   }, []);
 
@@ -89,15 +133,27 @@ export function useRoom() {
   }, [notice]);
 
   const createRoom = useCallback(async (name: string) => {
-    const res = await request<string>('room:create', name);
-    if (res.ok && res.data) lastRoom.current = { code: res.data, name };
-    return errorMessage(res);
+    const res = await request<RoomCredentials>('room:create', name);
+    if (res.ok && res.data) {
+      lastRoom.current = { code: res.data.code, name };
+      writeToken(res.data.code, res.data.token);
+    }
+    return roomError(res);
   }, []);
 
-  const joinRoom = useCallback(async (code: string, name: string) => {
-    const res = await request<string>('room:join', { code, name });
-    if (res.ok && res.data) lastRoom.current = { code: res.data, name };
-    return errorMessage(res);
+  const joinRoom = useCallback(async (code: string, name: string, passcode?: string) => {
+    const clean = code.trim().toUpperCase();
+    const res = await request<RoomCredentials>('room:join', {
+      code: clean,
+      name,
+      passcode,
+      token: readToken(clean),
+    });
+    if (res.ok && res.data) {
+      lastRoom.current = { code: res.data.code, name };
+      writeToken(res.data.code, res.data.token);
+    }
+    return roomError(res);
   }, []);
 
   const leaveRoom = useCallback(() => {
@@ -120,6 +176,18 @@ export function useRoom() {
   );
   const setGuestSkip = useCallback(
     async (allow: boolean) => errorMessage(await request('room:setGuestSkip', allow)),
+    [],
+  );
+  const setLocked = useCallback(
+    async (locked: boolean) => errorMessage(await request('room:setLocked', locked)),
+    [],
+  );
+  const setPasscode = useCallback(
+    async (passcode: string | null) => errorMessage(await request('room:setPasscode', passcode)),
+    [],
+  );
+  const kick = useCallback(
+    async (participantId: string) => errorMessage(await request('room:kick', participantId)),
     [],
   );
   const vote = useCallback((trackId: string) => socket.emit('track:vote', trackId), []);
@@ -147,6 +215,9 @@ export function useRoom() {
     addTrack,
     addTracks,
     setGuestSkip,
+    setLocked,
+    setPasscode,
+    kick,
     vote,
     removeTrack,
     reorderQueue,

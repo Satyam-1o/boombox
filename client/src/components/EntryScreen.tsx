@@ -9,15 +9,17 @@ import {
   Users,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
+import type { RoomError } from '../hooks/useRoom';
 import { AccentPicker } from './AccentPicker';
+import { InstallButton } from './InstallButton';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
 interface Props {
   connected: boolean;
   initialCode: string;
-  onCreate: (name: string) => Promise<string | null>;
-  onJoin: (code: string, name: string) => Promise<string | null>;
+  onCreate: (name: string) => Promise<RoomError | null>;
+  onJoin: (code: string, name: string, passcode?: string) => Promise<RoomError | null>;
 }
 
 const FEATURES = [
@@ -52,6 +54,8 @@ const STEPS = [
 export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props) {
   const [name, setName] = useState(() => localStorage.getItem('boombox-name') ?? '');
   const [code, setCode] = useState(initialCode.toUpperCase());
+  const [passcode, setPasscode] = useState('');
+  const [needsPasscode, setNeedsPasscode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -64,7 +68,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
     setError(null);
     storeName();
     const failure = await onCreate(name.trim());
-    if (failure) setError(failure);
+    if (failure) setError(failure.message);
     setBusy(false);
   };
 
@@ -79,8 +83,11 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
     setBusy(true);
     setError(null);
     storeName();
-    const failure = await onJoin(clean, name.trim());
-    if (failure) setError(failure);
+    const failure = await onJoin(clean, name.trim(), needsPasscode ? passcode.trim() : undefined);
+    if (failure) {
+      setError(failure.message);
+      if (failure.code === 'passcode') setNeedsPasscode(true);
+    }
     setBusy(false);
   };
 
@@ -101,6 +108,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               <span className={`h-1.5 w-1.5 rounded-full ${connected ? 'bg-accent' : 'bg-danger'}`} />
               {connected ? 'Online' : 'Connecting'}
             </span>
+            <InstallButton compact />
             <AccentPicker />
             <ThemeToggle />
           </div>
@@ -187,22 +195,45 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                 <span className="h-px flex-1 border-t border-dashed border-line-strong" />
               </div>
 
-              <form onSubmit={join} className="flex items-center gap-2">
-                <input
-                  value={code}
-                  onChange={(event) => setCode(event.target.value.toUpperCase())}
-                  placeholder="Room code"
-                  maxLength={6}
-                  className="min-w-0 flex-1 rounded-xl border border-line-strong bg-panel-2 px-4 py-3 text-sm font-black uppercase tracking-[0.25em] text-ink outline-none transition placeholder:font-medium placeholder:tracking-normal placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15"
-                />
-                <button
-                  type="submit"
-                  disabled={!connected || busy || code.trim().length !== 6}
-                  aria-label="Join room"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <ArrowRight className="h-5 w-5" />
-                </button>
+              <form onSubmit={join} className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <input
+                    value={code}
+                    onChange={(event) => {
+                      setCode(event.target.value.toUpperCase());
+                      if (needsPasscode) {
+                        setNeedsPasscode(false);
+                        setPasscode('');
+                      }
+                    }}
+                    placeholder="Room code"
+                    maxLength={6}
+                    className="min-w-0 flex-1 rounded-xl border border-line-strong bg-panel-2 px-4 py-3 text-sm font-black uppercase tracking-[0.25em] text-ink outline-none transition placeholder:font-medium placeholder:tracking-normal placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!connected || busy || code.trim().length !== 6}
+                    aria-label="Join room"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <ArrowRight className="h-5 w-5" />
+                  </button>
+                </div>
+                {needsPasscode && (
+                  <div>
+                    <input
+                      value={passcode}
+                      onChange={(event) => setPasscode(event.target.value)}
+                      placeholder="Room passcode"
+                      autoFocus
+                      maxLength={24}
+                      className="w-full rounded-xl border border-accent-line bg-panel-2 px-4 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-faint focus:border-accent focus:ring-4 focus:ring-accent/15"
+                    />
+                    <p className="mt-1.5 pl-1 text-[11px] text-muted-2">
+                      This room needs a passcode from the host.
+                    </p>
+                  </div>
+                )}
               </form>
 
               {error && (

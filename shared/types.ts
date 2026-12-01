@@ -41,12 +41,22 @@ export interface RoomState {
   code: string;
   hostId: string;
   allowGuestSkip: boolean;
+  /** When true, new listeners cannot join until the host unlocks the room. */
+  locked: boolean;
+  /** Whether the room currently requires a passcode to join (the value stays server-side). */
+  hasPasscode: boolean;
   participants: Participant[];
   currentTrack: Track | null;
   queue: Track[];
   history: Track[];
   chat: ChatMessage[];
   playback: PlaybackState;
+}
+
+/** Credentials the server issues on create/join so a listener can reconnect to a locked room. */
+export interface RoomCredentials {
+  code: string;
+  token: string;
 }
 
 export interface AddTrackSkip {
@@ -70,17 +80,25 @@ export interface PlaybackSync {
   preparing: boolean;
 }
 
+export type AckErrorCode = 'not-found' | 'locked' | 'passcode' | 'rate-limited';
+
 export type Ack<T = undefined> =
   | { ok: true; data?: T }
-  | { ok: false; error: string };
+  | { ok: false; error: string; code?: AckErrorCode };
 
 export type AckFn<T = undefined> = (res: Ack<T>) => void;
 
 export interface ClientToServerEvents {
-  'room:create': (name: string, ack: AckFn<string>) => void;
-  'room:join': (payload: { code: string; name: string }, ack: AckFn<string>) => void;
+  'room:create': (name: string, ack: AckFn<RoomCredentials>) => void;
+  'room:join': (
+    payload: { code: string; name: string; passcode?: string; token?: string },
+    ack: AckFn<RoomCredentials>,
+  ) => void;
   'room:leave': () => void;
   'room:setGuestSkip': (allow: boolean, ack: AckFn) => void;
+  'room:setLocked': (locked: boolean, ack: AckFn) => void;
+  'room:setPasscode': (passcode: string | null, ack: AckFn) => void;
+  'room:kick': (participantId: string, ack: AckFn) => void;
   'track:add': (input: string, ack: AckFn<AddTracksResult>) => void;
   'track:vote': (trackId: string) => void;
   'track:remove': (trackId: string, ack: AckFn) => void;
@@ -96,6 +114,8 @@ export interface ServerToClientEvents {
   'room:state': (state: RoomState) => void;
   'playback:sync': (sync: PlaybackSync) => void;
   'notice': (message: string) => void;
+  /** Sent to a listener the host has removed from the room. */
+  'room:kicked': (message: string) => void;
 }
 
 export function expectedPosition(sync: Pick<PlaybackSync, 'position' | 'updatedAt' | 'isPlaying' | 'duration'>): number {

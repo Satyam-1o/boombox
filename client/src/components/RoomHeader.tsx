@@ -1,9 +1,11 @@
-import { Check, Copy, LogOut, SkipForward, Users } from 'lucide-react';
+import { Check, Copy, KeyRound, Lock, LogOut, SkipForward, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { Participant } from '../../../shared/types';
 import { avatarTone } from '../lib/avatar';
 import { initials } from '../lib/format';
 import { AccentPicker } from './AccentPicker';
+import { HostControls } from './HostControls';
+import { InstallButton } from './InstallButton';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -13,8 +15,12 @@ interface Props {
   hostId: string;
   isHost: boolean;
   allowGuestSkip: boolean;
+  locked: boolean;
+  hasPasscode: boolean;
   connected: boolean;
   onToggleGuestSkip: (allow: boolean) => void;
+  onSetLocked: (locked: boolean) => Promise<string | null>;
+  onSetPasscode: (passcode: string | null) => Promise<string | null>;
   onLeave: () => void;
 }
 
@@ -24,8 +30,12 @@ export function RoomHeader({
   hostId,
   isHost,
   allowGuestSkip,
+  locked,
+  hasPasscode,
   connected,
   onToggleGuestSkip,
+  onSetLocked,
+  onSetPasscode,
   onLeave,
 }: Props) {
   const [copied, setCopied] = useState(false);
@@ -62,6 +72,27 @@ export function RoomHeader({
           <span className="font-bold tracking-[0.2em]">{code}</span>
           {copied ? <Check className="h-3.5 w-3.5 text-accent-ink" /> : <Copy className="h-3.5 w-3.5 text-faint" />}
         </button>
+
+        {(locked || hasPasscode) && (
+          <div
+            className="flex items-center gap-1.5 rounded-xl border border-accent-line bg-accent-soft px-2.5 py-2 text-accent-ink"
+            title={locked ? 'Room locked — no new listeners' : 'Passcode required to join'}
+          >
+            {locked ? <Lock className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
+            <span className="hidden text-[10px] font-bold uppercase tracking-[0.12em] sm:inline">
+              {locked ? 'Locked' : 'Private'}
+            </span>
+          </div>
+        )}
+
+        {isHost && (
+          <HostControls
+            locked={locked}
+            hasPasscode={hasPasscode}
+            onSetLocked={onSetLocked}
+            onSetPasscode={onSetPasscode}
+          />
+        )}
 
         {isHost && (
           <button
@@ -100,6 +131,7 @@ export function RoomHeader({
           ))}
         </div>
 
+        <InstallButton />
         <AccentPicker />
         <ThemeToggle />
 

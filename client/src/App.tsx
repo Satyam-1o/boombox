@@ -1,4 +1,4 @@
-import { Crown, X } from 'lucide-react';
+import { Crown, UserMinus, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { AddTrackForm } from './components/AddTrackForm';
 import { Chat } from './components/Chat';
@@ -13,6 +13,7 @@ import { initials } from './lib/format';
 export default function App() {
   const room = useRoom();
   const [inRoom, setInRoom] = useState(false);
+  const [kickError, setKickError] = useState<string | null>(null);
   const initialCode = new URLSearchParams(window.location.search).get('room') ?? '';
 
   useEffect(() => {
@@ -32,10 +33,18 @@ export default function App() {
     return error;
   };
 
-  const join = async (code: string, name: string) => {
-    const error = await room.joinRoom(code, name);
+  const join = async (code: string, name: string, passcode?: string) => {
+    const error = await room.joinRoom(code, name, passcode);
     if (!error) setInRoom(true);
     return error;
+  };
+
+  const kick = async (participantId: string) => {
+    const failure = await room.kick(participantId);
+    if (failure) {
+      setKickError(failure);
+      window.setTimeout(() => setKickError(null), 4000);
+    }
   };
 
   if (!inRoom || !room.state) {
@@ -55,8 +64,12 @@ export default function App() {
         hostId={state.hostId}
         isHost={isHost}
         allowGuestSkip={state.allowGuestSkip}
+        locked={state.locked}
+        hasPasscode={state.hasPasscode}
         connected={room.connected}
         onToggleGuestSkip={room.setGuestSkip}
+        onSetLocked={room.setLocked}
+        onSetPasscode={room.setPasscode}
         onLeave={room.leaveRoom}
       />
 
@@ -94,7 +107,7 @@ export default function App() {
             <h3 className="mb-4 text-base font-semibold text-ink">Listening ({state.participants.length})</h3>
             <ul className="space-y-2">
               {state.participants.map((person) => (
-                <li key={person.id} className="flex items-center gap-3">
+                <li key={person.id} className="group flex items-center gap-3">
                   <div
                     className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${avatarTone(
                       person.name,
@@ -113,9 +126,21 @@ export default function App() {
                     </span>
                   )}
                   {person.id === room.socketId && <span className="text-[10px] text-faint">you</span>}
+                  {isHost && person.id !== state.hostId && (
+                    <button
+                      type="button"
+                      onClick={() => kick(person.id)}
+                      title={`Remove ${person.name} from the room`}
+                      aria-label={`Remove ${person.name} from the room`}
+                      className="rounded-lg p-1.5 text-faint opacity-60 transition hover:bg-danger-soft hover:text-danger hover:opacity-100 focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                    >
+                      <UserMinus className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
+            {kickError && <p className="mt-3 text-xs text-danger">{kickError}</p>}
           </section>
         </aside>
       </main>

@@ -1,9 +1,30 @@
-import type { ChatMessage, Participant, RoomState } from '../../shared/types.js';
+import type { ChatMessage, Participant, PlaybackState, RoomState, Track } from '../../shared/types.js';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const MAX_CHAT = 100;
 
-export interface Room extends RoomState {}
+/** Internal participant record; the token is never sent to clients. */
+export interface Member extends Participant {
+  token: string;
+}
+
+export interface Room {
+  code: string;
+  hostId: string;
+  /** Token belonging to the host role, so a reconnecting host keeps control. */
+  hostToken: string;
+  allowGuestSkip: boolean;
+  locked: boolean;
+  passcode: string | null;
+  /** Every token ever issued for this room while it lives, so members can reconnect. */
+  tokens: Set<string>;
+  participants: Member[];
+  currentTrack: Track | null;
+  queue: Track[];
+  history: Track[];
+  chat: ChatMessage[];
+  playback: PlaybackState;
+}
 
 function makeCode(): string {
   let code = '';
@@ -16,14 +37,18 @@ function makeCode(): string {
 export class RoomStore {
   private rooms = new Map<string, Room>();
 
-  create(host: Participant): Room {
+  create(host: Member): Room {
     let code = makeCode();
     while (this.rooms.has(code)) code = makeCode();
 
     const room: Room = {
       code,
       hostId: host.id,
+      hostToken: host.token,
       allowGuestSkip: false,
+      locked: false,
+      passcode: null,
+      tokens: new Set([host.token]),
       participants: [host],
       currentTrack: null,
       queue: [],
@@ -101,7 +126,9 @@ export function snapshot(room: Room): RoomState {
     code: room.code,
     hostId: room.hostId,
     allowGuestSkip: room.allowGuestSkip,
-    participants: room.participants.map((p) => ({ ...p })),
+    locked: room.locked,
+    hasPasscode: Boolean(room.passcode),
+    participants: room.participants.map(({ id, name, isHost }) => ({ id, name, isHost })),
     currentTrack: room.currentTrack ? { ...room.currentTrack } : null,
     queue: room.queue.map((t) => ({ ...t })),
     history: room.history.map((t) => ({ ...t })),
