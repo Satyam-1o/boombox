@@ -85,8 +85,19 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
     storeName();
     const failure = await onJoin(clean, name.trim(), needsPasscode ? passcode.trim() : undefined);
     if (failure) {
-      setError(failure.message);
-      if (failure.code === 'passcode') setNeedsPasscode(true);
+      if (failure.code === 'passcode') {
+        if (!needsPasscode) {
+          // First time we learn the room needs a passcode: reveal the field quietly.
+          setError(null);
+          setNeedsPasscode(true);
+        } else if (!passcode.trim()) {
+          setError('Enter the room passcode.');
+        } else {
+          setError(failure.message);
+        }
+      } else {
+        setError(failure.message);
+      }
     }
     setBusy(false);
   };
