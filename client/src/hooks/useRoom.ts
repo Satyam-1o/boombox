@@ -2,6 +2,7 @@ import { io, type Socket } from 'socket.io-client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   Ack,
+  AddTracksResult,
   ClientToServerEvents,
   PlaybackSync,
   RoomState,
@@ -106,7 +107,17 @@ export function useRoom() {
     setSync(null);
   }, []);
 
-  const addTrack = useCallback(async (url: string) => errorMessage(await request('track:add', url)), []);
+  const addTracks = useCallback(
+    async (input: string) => request<AddTracksResult>('track:add', input),
+    [],
+  );
+  const addTrack = useCallback(
+    async (url: string) => {
+      const res = await addTracks(url);
+      return res.ok ? null : res.error;
+    },
+    [addTracks],
+  );
   const setGuestSkip = useCallback(
     async (allow: boolean) => errorMessage(await request('room:setGuestSkip', allow)),
     [],
@@ -134,6 +145,7 @@ export function useRoom() {
     joinRoom,
     leaveRoom,
     addTrack,
+    addTracks,
     setGuestSkip,
     vote,
     removeTrack,

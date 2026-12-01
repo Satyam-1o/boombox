@@ -4,12 +4,14 @@ import cors from 'cors';
 import express from 'express';
 import { createServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
-import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/types.js';
+import type { AddTrackSkip, ClientToServerEvents, ServerToClientEvents } from '../../shared/types.js';
 import { prepareAudio, streamAudio } from './audio.js';
 import { advance, positionOf, pushChat, snapshot, syncPlayback, RoomStore, type Room } from './rooms.js';
-import { getVideoInfo } from './youtube.js';
+import { getPlaylistInfo, getVideoInfo, isPlaylistUrl, type VideoInfo } from './youtube.js';
 
 const PORT = Number(process.env.PORT) || 3001;
+const MAX_LINKS = 10;
+const MAX_PLAYLIST_TRACKS = 10;
 
 const app = express();
 app.use(cors());
@@ -95,6 +97,49 @@ function warmTrack(roomCode: string, trackId: string): void {
     const room = store.get(roomCode);
     if (room) console.error(`[audio] warm failed for ${trackId} in ${roomCode}:`, message);
   });
+}
+
+/** Split pasted text into individual links (one per line, or whitespace/comma separated). */
+function splitLinks(input: string): string[] {
+  return input
+    .split(/[\s,]+/)
+    .map((token) => token.trim())
+    .filter(Boolean);
+}
+
+function shortLink(url: string): string {
+  return url.length > 48 ? `${url.slice(0, 45)}…` : url;
+}
+
+/** Resolve several video links with limited concurrency, collecting failures instead of aborting. */
+async function resolveVideos(
+  urls: string[],
+): Promise<{ infos: VideoInfo[]; skipped: AddTrackSkip[] }> {
+  const results = new Array<VideoInfo | { error: string; url: string }>(urls.length);
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(3, urls.length) }, async () => {
+    while (cursor < urls.length) {
+      const index = cursor++;
+      const url = urls[index];
+      try {
+        results[index] = await getVideoInfo(url);
+      } catch (error) {
+        results[index] = {
+          error: error instanceof Error ? error.message : 'Could not read that link.',
+          url,
+        };
+      }
+    }
+  });
+  await Promise.all(workers);
+
+  const infos: VideoInfo[] = [];
+  const skipped: AddTrackSkip[] = [];
+  for (const result of results) {
+    if ('error' in result) skipped.push({ label: shortLink(result.url), reason: result.error });
+    else infos.push(result);
+  }
+  return { infos, skipped };
 }
 
 function joinRoom(socket: AppSocket, room: Room): void {
@@ -183,50 +228,106 @@ io.on('connection', (socket) => {
     ack({ ok: true });
   });
 
-  socket.on('track:add', async (url, ack) => {
+  socket.on('track:add', async (input, ack) => {
     const room = roomFor(socket);
     if (!room) {
       ack({ ok: false, error: 'Join a room first.' });
       return;
     }
+
+    const tokens = splitLinks(input);
+    if (tokens.length === 0) {
+      ack({ ok: false, error: 'Paste a YouTube link first.' });
+      return;
+    }
+
+    const participant = room.participants.find((p) => p.id === socket.id);
+    const addedByName = participant?.name ?? 'Guest';
+
+    let infos: VideoInfo[] = [];
+    let skipped: AddTrackSkip[] = [];
+    let playlistTitle: string | null = null;
+    let requested = tokens.length;
+
     try {
-      const info = await getVideoInfo(url);
-      const participant = room.participants.find((p) => p.id === socket.id);
-      let preparingId: string | null = null;
+      if (tokens.length === 1 && isPlaylistUrl(tokens[0])) {
+        const playlist = await getPlaylistInfo(tokens[0], MAX_PLAYLIST_TRACKS);
+        playlistTitle = playlist.title;
+        requested = playlist.videos.length;
+        infos = playlist.videos;
+        skipped = playlist.skipped;
+        if (infos.length === 0) {
+          ack({ ok: false, error: 'That playlist has no playable tracks.' });
+          return;
+        }
+      } else {
+        if (tokens.length > MAX_LINKS) {
+          ack({ ok: false, error: `Paste up to ${MAX_LINKS} links at a time.` });
+          return;
+        }
+        const resolved = await resolveVideos(tokens);
+        infos = resolved.infos;
+        skipped = resolved.skipped;
+      }
+    } catch (error) {
+      ack({ ok: false, error: error instanceof Error ? error.message : 'Failed to add tracks.' });
+      return;
+    }
+
+    let added = 0;
+    let preparingId: string | null = null;
+    let warmBudget = 2;
+
+    for (const info of infos) {
+      if (room.currentTrack?.id === info.id || room.queue.some((t) => t.id === info.id)) {
+        skipped.push({ label: info.title, reason: 'Already in the room.' });
+        continue;
+      }
+
+      const track = {
+        ...info,
+        addedById: socket.id,
+        addedByName,
+        addedAt: Date.now(),
+        votes: [] as string[],
+      };
+
       if (!room.currentTrack && room.queue.length === 0) {
-        room.currentTrack = {
-          ...info,
-          addedById: socket.id,
-          addedByName: participant?.name ?? 'Guest',
-          addedAt: Date.now(),
-          votes: [],
-        };
+        room.currentTrack = track;
         syncPlayback(room, false, 0, true);
         preparingId = info.id;
-      } else {
-        if (room.currentTrack?.id === info.id || room.queue.some((t) => t.id === info.id)) {
-          ack({ ok: false, error: 'That track is already in the room.' });
-          return;
-        }
-        if (room.queue.length >= 100) {
-          ack({ ok: false, error: 'The queue is full.' });
-          return;
-        }
-        room.queue.push({
-          ...info,
-          addedById: socket.id,
-          addedByName: participant?.name ?? 'Guest',
-          addedAt: Date.now(),
-          votes: [],
-        });
+        added++;
+        continue;
+      }
+
+      if (room.queue.length >= 100) {
+        skipped.push({ label: info.title, reason: 'The queue is full.' });
+        continue;
+      }
+
+      room.queue.push(track);
+      added++;
+      if (warmBudget > 0) {
+        warmBudget--;
         warmTrack(room.code, info.id);
       }
-      broadcast(room);
-      ack({ ok: true });
-      if (preparingId) void startPreparedTrack(room, preparingId);
-    } catch (error) {
-      ack({ ok: false, error: error instanceof Error ? error.message : 'Failed to add track.' });
     }
+
+    if (added === 0) {
+      const reasons = [...new Set(skipped.map((item) => item.reason))];
+      const reason =
+        skipped.length === 1
+          ? skipped[0].reason
+          : reasons.length > 0
+            ? `None of those tracks could be added. ${reasons.slice(0, 2).join(' ')}`
+            : 'No tracks were added.';
+      ack({ ok: false, error: reason });
+      return;
+    }
+
+    broadcast(room);
+    ack({ ok: true, data: { added, requested, playlistTitle, skipped } });
+    if (preparingId) void startPreparedTrack(room, preparingId);
   });
 
   socket.on('track:vote', (trackId) => {

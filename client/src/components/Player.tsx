@@ -97,7 +97,7 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-line bg-panel p-5 shadow-2xl shadow-black/20 sm:p-7">
-      <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
+      <div className="relative flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
         <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-panel-3 shadow-lg sm:h-32 sm:w-32">
           {track?.thumbnail ? (
             <img src={track.thumbnail} alt="" className="h-full w-full object-cover" />

@@ -45,6 +45,18 @@ export interface RoomState {
   playback: PlaybackState;
 }
 
+export interface AddTrackSkip {
+  label: string;
+  reason: string;
+}
+
+export interface AddTracksResult {
+  added: number;
+  requested: number;
+  playlistTitle: string | null;
+  skipped: AddTrackSkip[];
+}
+
 export interface PlaybackSync {
   trackId: string | null;
   isPlaying: boolean;
@@ -65,7 +77,7 @@ export interface ClientToServerEvents {
   'room:join': (payload: { code: string; name: string }, ack: AckFn<string>) => void;
   'room:leave': () => void;
   'room:setGuestSkip': (allow: boolean, ack: AckFn) => void;
-  'track:add': (url: string, ack: AckFn) => void;
+  'track:add': (input: string, ack: AckFn<AddTracksResult>) => void;
   'track:vote': (trackId: string) => void;
   'track:remove': (trackId: string, ack: AckFn) => void;
   'queue:reorder': (trackIds: string[], ack: AckFn) => void;

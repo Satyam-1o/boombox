@@ -1,6 +1,6 @@
 # Boombox
 
-A collaborative, audio-only listening room. Create a room, share the code, paste YouTube links, and everyone hears the same track in sync. Played tracks stay visible in a "Played previously" section with a one-click Replay button.
+A collaborative, audio-only listening room. Create a room, share the code, paste YouTube links, and everyone hears the same track in sync. Add up to 10 links at once or import a playlist (first 10 tracks). Played tracks stay visible in a "Played previously" section with a one-click Replay button.
 
 ## Run it
 
@@ -29,4 +29,4 @@ For a production build: `npm run build && npm start` (the Express server serves 
 
 - Audio extraction depends on YouTube's current formats and can occasionally break; a clear error is shown in the player when it does.
 - This is intended for private use with friends. Extracting YouTube audio may violate YouTube's terms of service.
-- Playlists are not supported yet — paste individual video links.
+- Playlists import their first 10 playable tracks; paste at most 10 individual links at a time.

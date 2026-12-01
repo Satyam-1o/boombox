@@ -61,7 +61,7 @@ export default function App() {
       />
 
       <main className="mx-auto grid max-w-6xl gap-5 px-4 py-6 sm:px-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <Player
             track={state.currentTrack}
             playback={state.playback}
@@ -72,7 +72,7 @@ export default function App() {
             onSeek={room.seek}
             onEnded={room.trackEnded}
           />
-          <AddTrackForm onAdd={room.addTrack} />
+          <AddTrackForm onAdd={room.addTracks} />
           <Queue
             queue={state.queue}
             history={state.history}
@@ -88,7 +88,7 @@ export default function App() {
           />
         </div>
 
-        <aside className="space-y-5">
+        <aside className="min-w-0 space-y-5">
           <Chat messages={state.chat} participants={state.participants} onSend={room.sendChat} />
           <section className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
             <h3 className="mb-4 text-base font-semibold text-ink">Listening ({state.participants.length})</h3>
