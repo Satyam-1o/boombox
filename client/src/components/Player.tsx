@@ -76,6 +76,77 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
   }, [effective.trackId, effective.isPlaying, effective.position, effective.updatedAt, track?.id]);
 
   useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    if (!track) {
+      navigator.mediaSession.metadata = null;
+      navigator.mediaSession.playbackState = 'none';
+      return;
+    }
+
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title,
+      artist: track.uploader || 'Unknown',
+      album: 'Boombox',
+      artwork: track.thumbnail ? [{ src: track.thumbnail, sizes: '512x512' }] : [],
+    });
+  }, [track?.id, track?.title, track?.uploader, track?.thumbnail]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.playbackState = !track ? 'none' : effective.isPlaying ? 'playing' : 'paused';
+  }, [track, effective.isPlaying]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator)) return;
+    const setAction = (action: MediaSessionAction, handler: MediaSessionActionHandler | null) => {
+      try {
+        navigator.mediaSession.setActionHandler(action, handler);
+      } catch {
+        // Unsupported action on this browser.
+      }
+    };
+
+    if (!track) {
+      (['play', 'pause', 'previoustrack', 'nexttrack', 'seekto'] as MediaSessionAction[]).forEach((action) =>
+        setAction(action, null),
+      );
+      return;
+    }
+
+    setAction('play', () => {
+      if (!effective.isPlaying) onToggle();
+    });
+    setAction('pause', () => {
+      if (effective.isPlaying) onToggle();
+    });
+    setAction('previoustrack', null);
+    setAction('nexttrack', canSkip ? () => onSkip() : null);
+    setAction('seekto', (details) => {
+      if (typeof details.seekTime === 'number' && Number.isFinite(details.seekTime)) {
+        onSeek(details.seekTime);
+      }
+    });
+
+    return () => {
+      (['play', 'pause', 'previoustrack', 'nexttrack', 'seekto'] as MediaSessionAction[]).forEach((action) =>
+        setAction(action, null),
+      );
+    };
+  }, [track, effective.isPlaying, canSkip, onToggle, onSkip, onSeek]);
+
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !track) return;
+    const duration = track.duration || mediaDuration;
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    const position = Math.min(Math.max(0, display), duration);
+    try {
+      navigator.mediaSession.setPositionState({ duration, playbackRate: 1, position });
+    } catch {
+      // Some browsers reject position updates around track transitions.
+    }
+  }, [track, display, mediaDuration, effective.isPlaying]);
+
+  useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 

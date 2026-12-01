@@ -18,7 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Check, GripVertical, History, ListMusic, Loader2, RotateCcw, SkipForward, ThumbsUp, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../../../shared/types';
-import { formatTime } from '../lib/format';
+import { formatDurationShort, formatTime } from '../lib/format';
 
 interface Props {
   queue: Track[];
@@ -197,22 +197,39 @@ export function Queue({
 
   const visibleHistory = showAllHistory ? history : history.slice(0, 3);
 
+  const totalSeconds = queue.reduce((sum, track) => sum + (track.duration || 0), 0);
+  const loadingCount = queue.filter((track) => !track.audioStatus || track.audioStatus === 'loading').length;
+  const failedCount = queue.filter((track) => track.audioStatus === 'error').length;
+  const readiness =
+    loadingCount === 0 && failedCount === 0
+      ? 'all ready'
+      : [loadingCount > 0 ? `${loadingCount} loading` : null, failedCount > 0 ? `${failedCount} failed` : null]
+          .filter(Boolean)
+          .join(' · ');
+
   return (
     <section className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ListMusic className="h-5 w-5 text-accent-ink" />
-          <h3 className="text-base font-semibold text-ink">Up next</h3>
-          <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs text-muted-2">{queue.length}</span>
+      <div className="mb-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ListMusic className="h-5 w-5 text-accent-ink" />
+            <h3 className="text-base font-semibold text-ink">Up next</h3>
+            <span className="rounded-full bg-ink/5 px-2 py-0.5 text-xs text-muted-2">{queue.length}</span>
+          </div>
+          {canSkip && queue.length > 0 && (
+            <button
+              type="button"
+              onClick={onSkip}
+              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition hover:bg-ink/10 hover:text-ink"
+            >
+              <SkipForward className="h-3.5 w-3.5" /> Skip
+            </button>
+          )}
         </div>
-        {canSkip && queue.length > 0 && (
-          <button
-            type="button"
-            onClick={onSkip}
-            className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted transition hover:bg-ink/10 hover:text-ink"
-          >
-            <SkipForward className="h-3.5 w-3.5" /> Skip
-          </button>
+        {queue.length > 0 && (
+          <p className="mt-1.5 text-xs text-muted-2">
+            {queue.length} {queue.length === 1 ? 'track' : 'tracks'} · {formatDurationShort(totalSeconds)} · {readiness}
+          </p>
         )}
       </div>
 
