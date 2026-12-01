@@ -53,6 +53,15 @@ async function ensureAudio(id: string): Promise<string> {
   }
 }
 
+/** Whether a playable MP3 already exists in the cache. */
+export function isAudioCached(id: string): boolean {
+  try {
+    return existsSync(audioPath(id));
+  } catch {
+    return false;
+  }
+}
+
 /** Warm the cache before playback starts, so clients never wait for extraction. */
 export async function prepareAudio(id: string): Promise<string> {
   return ensureAudio(id);

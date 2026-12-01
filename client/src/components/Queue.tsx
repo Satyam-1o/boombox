@@ -15,7 +15,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Check, GripVertical, History, ListMusic, RotateCcw, SkipForward, ThumbsUp, Trash2 } from 'lucide-react';
+import { Check, GripVertical, History, ListMusic, Loader2, RotateCcw, SkipForward, ThumbsUp, Trash2, TriangleAlert } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../../../shared/types';
 import { formatTime } from '../lib/format';
@@ -50,6 +50,21 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
     disabled: !canReorder,
   });
 
+  const audioStatus = track.audioStatus;
+  const statusLabel = audioStatus === 'ready' ? 'Ready' : audioStatus === 'error' ? 'Failed' : 'Loading';
+  const statusTitle =
+    audioStatus === 'ready'
+      ? 'Ready to play'
+      : audioStatus === 'error'
+        ? 'Audio failed to load'
+        : 'Preparing audio…';
+  const statusClass =
+    audioStatus === 'ready'
+      ? 'bg-accent-soft text-accent-ink'
+      : audioStatus === 'error'
+        ? 'bg-danger-soft text-danger'
+        : 'bg-ink/5 text-muted-2';
+
   return (
     <li
       ref={setNodeRef}
@@ -78,6 +93,22 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
           {track.uploader} · {track.addedByName} · {formatTime(track.duration)}
         </p>
       </div>
+      {audioStatus && (
+        <span
+          className={`flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[10px] font-medium ${statusClass}`}
+          title={statusTitle}
+          aria-label={statusTitle}
+        >
+          {audioStatus === 'loading' ? (
+            <Loader2 className="h-3 w-3 animate-spin" />
+          ) : audioStatus === 'error' ? (
+            <TriangleAlert className="h-3 w-3" />
+          ) : (
+            <Check className="h-3 w-3" />
+          )}
+          <span className="hidden sm:inline">{statusLabel}</span>
+        </span>
+      )}
       <button
         type="button"
         onClick={() => onVote(track.id)}

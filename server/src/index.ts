@@ -4,8 +4,8 @@ import cors from 'cors';
 import express from 'express';
 import { createServer } from 'node:http';
 import { Server, type Socket } from 'socket.io';
-import type { AddTrackSkip, ClientToServerEvents, ServerToClientEvents } from '../../shared/types.js';
-import { prepareAudio, streamAudio } from './audio.js';
+import type { AddTrackSkip, AudioStatus, ClientToServerEvents, ServerToClientEvents } from '../../shared/types.js';
+import { isAudioCached, prepareAudio, streamAudio } from './audio.js';
 import { advance, positionOf, pushChat, snapshot, syncPlayback, RoomStore, type Room } from './rooms.js';
 import { getPlaylistInfo, getVideoInfo, isPlaylistUrl, type VideoInfo } from './youtube.js';
 
@@ -77,6 +77,7 @@ async function startPreparedTrack(room: Room, trackId: string): Promise<void> {
     console.error(`[audio] prepare failed for ${trackId}:`, message);
     const current = store.get(room.code);
     if (current?.currentTrack?.id === trackId) {
+      current.currentTrack.audioStatus = 'error';
       syncPlayback(current, false, 0, false);
       io.to(room.code).emit('notice', 'Could not load audio for this track. Try another link.');
       broadcast(current);
@@ -86,16 +87,46 @@ async function startPreparedTrack(room: Room, trackId: string): Promise<void> {
 
   const current = store.get(room.code);
   if (!current || current.currentTrack?.id !== trackId) return;
+  current.currentTrack.audioStatus = 'ready';
   syncPlayback(current, true, 0, false);
   broadcast(current);
 }
 
-/** Warm a queued track's cache in the background so skips feel instant. */
+/** Update a track's audio status wherever it appears in the room. */
+function setAudioStatus(roomCode: string, trackId: string, status: AudioStatus): void {
+  const room = store.get(roomCode);
+  if (!room) return;
+  let changed = false;
+  for (const track of [room.currentTrack, ...room.queue, ...room.history]) {
+    if (track?.id === trackId && track.audioStatus !== status) {
+      track.audioStatus = status;
+      changed = true;
+    }
+  }
+  if (changed) broadcast(room);
+}
+
+/**
+ * Warm queued tracks one at a time in the background, updating their status as
+ * each file finishes. Serialising avoids a burst of yt-dlp downloads on playlists.
+ */
+let warmQueue: Promise<void> = Promise.resolve();
+const warming = new Set<string>();
+
 function warmTrack(roomCode: string, trackId: string): void {
-  void prepareAudio(trackId).catch((error) => {
-    const message = error instanceof Error ? error.message : String(error);
-    const room = store.get(roomCode);
-    if (room) console.error(`[audio] warm failed for ${trackId} in ${roomCode}:`, message);
+  if (warming.has(trackId)) return;
+  warming.add(trackId);
+  warmQueue = warmQueue.then(async () => {
+    try {
+      await prepareAudio(trackId);
+      setAudioStatus(roomCode, trackId, 'ready');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      console.error(`[audio] warm failed for ${trackId} in ${roomCode}:`, message);
+      setAudioStatus(roomCode, trackId, 'error');
+    } finally {
+      warming.delete(trackId);
+    }
   });
 }
 
@@ -276,7 +307,6 @@ io.on('connection', (socket) => {
 
     let added = 0;
     let preparingId: string | null = null;
-    let warmBudget = 2;
 
     for (const info of infos) {
       if (room.currentTrack?.id === info.id || room.queue.some((t) => t.id === info.id)) {
@@ -290,6 +320,7 @@ io.on('connection', (socket) => {
         addedByName,
         addedAt: Date.now(),
         votes: [] as string[],
+        audioStatus: (isAudioCached(info.id) ? 'ready' : 'loading') as AudioStatus,
       };
 
       if (!room.currentTrack && room.queue.length === 0) {
@@ -307,10 +338,7 @@ io.on('connection', (socket) => {
 
       room.queue.push(track);
       added++;
-      if (warmBudget > 0) {
-        warmBudget--;
-        warmTrack(room.code, info.id);
-      }
+      if (track.audioStatus === 'loading') warmTrack(room.code, info.id);
     }
 
     if (added === 0) {

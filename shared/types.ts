@@ -1,3 +1,5 @@
+export type AudioStatus = 'ready' | 'loading' | 'error';
+
 export interface Track {
   id: string;
   title: string;
@@ -9,6 +11,8 @@ export interface Track {
   addedByName: string;
   addedAt: number;
   votes: string[];
+  /** Whether the server-side audio file is cached and playable. */
+  audioStatus?: AudioStatus;
 }
 
 export interface Participant {
