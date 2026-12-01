@@ -8,7 +8,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import type { RoomError } from '../hooks/useRoom';
 import { AccentPicker } from './AccentPicker';
 import { InstallButton } from './InstallButton';
@@ -58,28 +58,32 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
   const [needsPasscode, setNeedsPasscode] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
 
   const storeName = () => localStorage.setItem('boombox-name', name.trim() || 'Guest');
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
-    if (!connected || busy) return;
+    if (!connected || busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     storeName();
     const failure = await onCreate(name.trim());
     if (failure) setError(failure.message);
+    busyRef.current = false;
     setBusy(false);
   };
 
   const join = async (event: FormEvent) => {
     event.preventDefault();
-    if (!connected || busy) return;
+    if (!connected || busyRef.current) return;
     const clean = code.trim();
     if (clean.length !== 6) {
       setError('Enter the six-character room code.');
       return;
     }
+    busyRef.current = true;
     setBusy(true);
     setError(null);
     storeName();
@@ -90,15 +94,17 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
           // First time we learn the room needs a passcode: reveal the field quietly.
           setError(null);
           setNeedsPasscode(true);
-        } else if (!passcode.trim()) {
-          setError('Enter the room passcode.');
-        } else {
+        } else if (passcode.trim()) {
           setError(failure.message);
+        } else {
+          // Entering with an empty passcode just keeps the field open.
+          setError(null);
         }
       } else {
         setError(failure.message);
       }
     }
+    busyRef.current = false;
     setBusy(false);
   };
 
