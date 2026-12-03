@@ -69,12 +69,16 @@ export function RoomHeader({
         >
           <span className="text-xs tracking-[0.15em] text-faint">ROOM</span>
           <span className="font-bold tracking-[0.2em]">{code}</span>
-          {copied ? <Check className="h-3.5 w-3.5 text-accent-ink" /> : <Copy className="h-3.5 w-3.5 text-faint" />}
+          {copied ? (
+            <Check key="copied" className="anim-icon-swap h-3.5 w-3.5 text-accent-ink" />
+          ) : (
+            <Copy key="copy" className="h-3.5 w-3.5 text-faint" />
+          )}
         </button>
 
         {(locked || hasPasscode) && (
           <div
-            className="flex items-center gap-1.5 rounded-xl border border-accent-line bg-accent-soft px-2.5 py-2 text-accent-ink"
+            className="anim-pop-in flex items-center gap-1.5 rounded-xl border border-accent-line bg-accent-soft px-2.5 py-2 text-accent-ink"
             title={locked ? 'Room locked — no new listeners' : 'Passcode required to join'}
           >
             {locked ? <Lock className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
@@ -99,7 +103,7 @@ export function RoomHeader({
             onClick={() => onToggleGuestSkip(!allowGuestSkip)}
             aria-pressed={allowGuestSkip}
             title={allowGuestSkip ? 'Guests can skip and reorder tracks' : 'Only the host can skip or reorder'}
-            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
+            className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition active:scale-95 ${
               allowGuestSkip
                 ? 'border-accent-line bg-accent-soft text-accent-ink'
                 : 'border-line-strong bg-ink/5 text-muted hover:text-ink'
@@ -121,7 +125,7 @@ export function RoomHeader({
             <div
               key={person.id}
               title={`${person.name}${person.id === hostId ? ' (host)' : ''}`}
-              className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-[10px] font-bold ${
+              className={`anim-fade-in flex h-8 w-8 items-center justify-center rounded-full border-2 text-[10px] font-bold ${
                 person.id === hostId ? 'border-accent' : 'border-app'
               } ${avatarTone(person.name)}`}
             >
@@ -136,7 +140,7 @@ export function RoomHeader({
         <button
           type="button"
           onClick={onLeave}
-          className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs text-muted-2 transition hover:bg-ink/5 hover:text-ink"
+          className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs text-muted-2 transition hover:bg-ink/5 hover:text-ink active:scale-95"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden sm:inline">Leave</span>

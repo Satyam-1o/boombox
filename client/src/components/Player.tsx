@@ -169,9 +169,14 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
   return (
     <section className="relative overflow-hidden rounded-3xl border border-line bg-panel p-5 shadow-2xl shadow-black/20 sm:p-7">
       <div className="relative flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
-        <div className="h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-panel-3 shadow-lg sm:h-32 sm:w-32">
+        <div className="group h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-panel-3 shadow-lg sm:h-32 sm:w-32">
           {track?.thumbnail ? (
-            <img src={track.thumbnail} alt="" className="h-full w-full object-cover" />
+            <img
+              key={track.id}
+              src={track.thumbnail}
+              alt=""
+              className="anim-fade-in h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-accent-ink">
               <Headphones className="h-10 w-10" />
@@ -179,15 +184,24 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-ink">
-            {effective.preparing && track
-              ? 'Preparing audio…'
-              : effective.isPlaying && track
-                ? 'Now playing'
-                : track
-                  ? 'Paused'
-                  : 'Nothing playing'}
+        <div key={track?.id ?? 'empty'} className="anim-fade-in min-w-0 flex-1">
+          <p className="mb-1 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-ink">
+            <span>
+              {effective.preparing && track
+                ? 'Preparing audio…'
+                : effective.isPlaying && track
+                  ? 'Now playing'
+                  : track
+                    ? 'Paused'
+                    : 'Nothing playing'}
+            </span>
+            {effective.isPlaying && track && !effective.preparing && (
+              <span className="inline-flex items-end gap-[2px]" aria-hidden="true">
+                <span className="eq-bar h-3 w-[2px] rounded-full bg-accent" />
+                <span className="eq-bar h-3 w-[2px] rounded-full bg-accent" />
+                <span className="eq-bar h-3 w-[2px] rounded-full bg-accent" />
+              </span>
+            )}
           </p>
           <h2 className="truncate text-2xl font-bold text-ink sm:text-3xl">
             {track?.title ?? 'Add a link to start the boombox'}
@@ -250,13 +264,13 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
               type="button"
               onClick={onToggle}
               disabled={!track}
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-contrast transition hover:scale-105 hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
+              className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-accent-contrast transition duration-200 hover:scale-105 hover:bg-accent-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"
               aria-label={effective.isPlaying ? 'Pause' : 'Play'}
             >
               {effective.isPlaying ? (
-                <Pause className="h-6 w-6 fill-current" />
+                <Pause key="pause" className="anim-icon-swap h-6 w-6 fill-current" />
               ) : (
-                <Play className="ml-0.5 h-6 w-6 fill-current" />
+                <Play key="play" className="anim-icon-swap ml-0.5 h-6 w-6 fill-current" />
               )}
             </button>
             {canSkip && (
@@ -280,13 +294,13 @@ export function Player({ track, playback, sync, canSkip, onToggle, onSkip, onSee
           <button
             type="button"
             onClick={() => audioRef.current?.play().then(() => setBlocked(false)).catch(() => {})}
-            className="mt-4 w-full rounded-xl border border-accent-line bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink hover:bg-accent/20"
+            className="anim-fade-in mt-4 w-full rounded-xl border border-accent-line bg-accent-soft px-4 py-2 text-sm font-medium text-accent-ink transition hover:bg-accent/20 active:scale-[0.99]"
           >
             Tap here to enable audio
           </button>
         )}
         {loadFailed && (
-          <p className="mt-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-2 text-sm text-danger">
+          <p className="anim-fade-in mt-4 rounded-xl border border-danger-line bg-danger-soft px-4 py-2 text-sm text-danger">
             Audio could not be loaded for this video. It may be unavailable — try a different link.
           </p>
         )}

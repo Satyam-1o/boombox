@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { animateThemeChange } from '../lib/motion';
 
 const ACCENTS = [
   { id: 'purple', label: 'Purple', color: '#7c3aed' },
@@ -55,12 +56,13 @@ export function AccentPicker() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-10 z-50 flex items-center gap-2 rounded-full border border-line-strong bg-panel p-2 shadow-xl">
+        <div className="anim-pop-in absolute right-0 top-10 z-50 flex origin-top-right items-center gap-2 rounded-full border border-line-strong bg-panel p-2 shadow-xl">
           {ACCENTS.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => {
+                if (item.id !== accent) animateThemeChange();
                 setAccent(item.id);
                 setOpen(false);
               }}

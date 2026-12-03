@@ -69,7 +69,7 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`group flex items-center gap-3 rounded-xl bg-ink/[0.04] px-3 py-2.5 transition hover:bg-ink/[0.07] ${
+      className={`anim-fade-in group flex items-center gap-3 rounded-xl bg-ink/[0.04] px-3 py-2.5 transition duration-200 hover:bg-ink/[0.07] ${
         isDragging ? 'relative z-10 opacity-80 shadow-2xl' : ''
       }`}
     >
@@ -112,7 +112,7 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
       <button
         type="button"
         onClick={() => onVote(track.id)}
-        className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs transition ${
+        className={`flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs transition active:scale-90 ${
           voted ? 'bg-accent-soft text-accent-ink' : 'text-muted-2 hover:bg-ink/10 hover:text-ink'
         }`}
         aria-label={voted ? 'Remove vote' : 'Upvote track'}
@@ -124,7 +124,7 @@ function SortableTrack({ track, index, canReorder, voted, removable, onVote, onR
         <button
           type="button"
           onClick={() => onRemove(track)}
-          className="shrink-0 rounded-lg p-1.5 text-faint transition hover:bg-danger-soft hover:text-danger"
+          className="shrink-0 rounded-lg p-1.5 text-faint transition hover:bg-danger-soft hover:text-danger active:scale-90"
           aria-label="Remove track"
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -296,7 +296,7 @@ export function Queue({
             {visibleHistory.map((track, index) => (
               <li
                 key={`${track.id}-${index}`}
-                className="flex items-center gap-3 rounded-xl bg-ink/[0.02] px-3 py-2 opacity-70 transition hover:opacity-100"
+                className="anim-fade-in flex items-center gap-3 rounded-xl bg-ink/[0.02] px-3 py-2 opacity-70 transition hover:opacity-100"
               >
                 <Check className="h-3.5 w-3.5 shrink-0 text-faint" />
                 <img src={track.thumbnail} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover grayscale" />
@@ -310,7 +310,7 @@ export function Queue({
                   type="button"
                   onClick={() => readd(track)}
                   title="Add back to the queue"
-                  className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-2 transition hover:bg-ink/10 hover:text-accent-ink"
+                  className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1.5 text-xs text-muted-2 transition hover:bg-ink/10 hover:text-accent-ink active:scale-95"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Replay</span>
@@ -321,7 +321,7 @@ export function Queue({
         </div>
       )}
 
-      {error && <p className="mt-3 text-xs text-danger">{error}</p>}
+      {error && <p className="anim-fade-in mt-3 text-xs text-danger">{error}</p>}
     </section>
   );
 }

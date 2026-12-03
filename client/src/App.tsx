@@ -57,7 +57,7 @@ export default function App() {
   const canReorder = isHost || state.allowGuestSkip;
 
   return (
-    <div className="min-h-screen bg-app text-ink">
+    <div className="anim-fade-in min-h-screen bg-app text-ink">
       <RoomHeader
         code={state.code}
         participants={state.participants}
@@ -107,7 +107,7 @@ export default function App() {
             <h3 className="mb-4 text-base font-semibold text-ink">Listening ({state.participants.length})</h3>
             <ul className="space-y-2">
               {state.participants.map((person) => (
-                <li key={person.id} className="group flex items-center gap-3">
+                <li key={person.id} className="anim-fade-in group flex items-center gap-3">
                   <div
                     className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold ${avatarTone(
                       person.name,
@@ -140,13 +140,13 @@ export default function App() {
                 </li>
               ))}
             </ul>
-            {kickError && <p className="mt-3 text-xs text-danger">{kickError}</p>}
+            {kickError && <p className="anim-fade-in mt-3 text-xs text-danger">{kickError}</p>}
           </section>
         </aside>
       </main>
 
       {room.notice && (
-        <div className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-line-strong bg-panel-3 px-4 py-3 text-sm text-ink shadow-2xl">
+        <div className="anim-toast-in fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-line-strong bg-panel-3 px-4 py-3 text-sm text-ink shadow-2xl">
           {room.notice}
           <button type="button" onClick={room.clearNotice} className="text-muted-2 hover:text-ink" aria-label="Dismiss">
             <X className="h-4 w-4" />

@@ -127,12 +127,12 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
       <main className="relative overflow-hidden">
         <section className="relative mx-auto grid max-w-6xl items-start gap-16 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14 lg:pt-24">
           <div className="lg:pt-6">
-            <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-line bg-ink/5 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+            <p className="anim-rise-in mb-7 inline-flex items-center gap-2 rounded-full border border-line bg-ink/5 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
               <Sparkles className="h-3 w-3 text-accent-ink" />
               Private listening rooms
             </p>
 
-            <h1 className="font-display text-[clamp(2.75rem,8vw,5.75rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-ink">
+            <h1 className="anim-rise-in font-display text-[clamp(2.75rem,8vw,5.75rem)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-ink" style={{ animationDelay: '60ms' }}>
               Listen
               <br />
               Together
@@ -142,12 +142,12 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               </span>
             </h1>
 
-            <p className="mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg">
+            <p className="anim-rise-in mt-8 max-w-md text-base leading-relaxed text-muted sm:text-lg" style={{ animationDelay: '120ms' }}>
               Start a room, drop in YouTube links, and hear the same audio with your friends — audio only, no
               signup, no drift.
             </p>
 
-            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-bold uppercase tracking-[0.15em] text-muted-2">
+            <div className="anim-rise-in mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[11px] font-bold uppercase tracking-[0.15em] text-muted-2" style={{ animationDelay: '180ms' }}>
               <span className="flex items-center gap-2">
                 <Radio className="h-4 w-4 text-accent-ink" />
                 Realtime sync
@@ -168,7 +168,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               Live audio room
             </span>
 
-            <div className="relative rounded-[28px] border border-line bg-panel p-6 shadow-2xl shadow-black/30 sm:p-7">
+            <div className="anim-rise-in relative rounded-[28px] border border-line bg-panel p-6 shadow-2xl shadow-black/30 sm:p-7" style={{ animationDelay: '120ms' }}>
               <p className="text-center text-[10px] font-black uppercase tracking-[0.35em] text-muted-2">
                 boombox.room
               </p>
@@ -191,7 +191,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                 <button
                   type="submit"
                   disabled={!connected || busy}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-black text-accent-contrast shadow-sm transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-sm font-black text-accent-contrast shadow-sm transition hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Users className="h-4 w-4" />
                   {busy ? 'One moment...' : 'Create a room'}
@@ -223,13 +223,13 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
                     type="submit"
                     disabled={!connected || busy || code.trim().length !== 6}
                     aria-label="Join room"
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-accent-ink transition hover:border-accent hover:bg-accent hover:text-accent-contrast active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <ArrowRight className="h-5 w-5" />
                   </button>
                 </div>
                 {needsPasscode && (
-                  <div>
+                  <div className="anim-slide-down">
                     <input
                       value={passcode}
                       onChange={(event) => setPasscode(event.target.value)}
@@ -246,7 +246,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               </form>
 
               {error && (
-                <p className="mt-4 rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-center text-xs font-bold text-danger">
+                <p className="anim-fade-in mt-4 rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-center text-xs font-bold text-danger">
                   {error}
                 </p>
               )}
@@ -257,7 +257,7 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
               </p>
             </div>
 
-            <section id="about" className="mt-10 scroll-mt-24">
+            <section id="about" className="anim-fade-in mt-10 scroll-mt-24" style={{ animationDelay: '240ms' }}>
               <h2 className="text-2xl font-black tracking-tight text-ink">About</h2>
               <p className="mt-4 text-sm leading-relaxed text-muted">
                 Boombox is a private listening room for friends. One person starts a room, everyone joins with a
@@ -279,10 +279,11 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
             </p>
 
             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURES.map(({ icon: Icon, title, text }) => (
+              {FEATURES.map(({ icon: Icon, title, text }, index) => (
                 <article
                   key={title}
-                  className="rounded-2xl border border-line bg-panel p-5 transition hover:border-accent-line hover:bg-panel-2"
+                  className="anim-rise-in rounded-2xl border border-line bg-panel p-5 transition duration-300 hover:-translate-y-1 hover:border-accent-line hover:bg-panel-2 hover:shadow-lg hover:shadow-black/10"
+                  style={{ animationDelay: `${index * 70}ms` }}
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
                     <Icon className="h-5 w-5" />
@@ -301,8 +302,12 @@ export function EntryScreen({ connected, initialCode, onCreate, onJoin }: Props)
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">Three steps to a synced room.</p>
 
             <div className="mt-12 grid gap-8 sm:grid-cols-3">
-              {STEPS.map((step) => (
-                <div key={step.number} className="border-t border-line-strong pt-5">
+              {STEPS.map((step, index) => (
+                <div
+                  key={step.number}
+                  className="anim-rise-in border-t border-line-strong pt-5"
+                  style={{ animationDelay: `${index * 70}ms` }}
+                >
                   <span className="text-xs font-black tracking-[0.25em] text-accent-ink">{step.number}</span>
                   <h3 className="mt-3 text-lg font-bold text-ink">{step.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{step.text}</p>

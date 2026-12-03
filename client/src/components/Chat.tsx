@@ -56,7 +56,7 @@ export function Chat({ messages, participants, onSend }: Props) {
           <p className="py-12 text-center text-xs text-faint">Say hi to your friends 👋</p>
         )}
         {messages.map((message) => (
-          <div key={message.id} className="flex gap-2.5">
+          <div key={message.id} className="anim-chat-in flex gap-2.5">
             <div
               className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${avatarTone(
                 message.authorName,
@@ -83,7 +83,7 @@ export function Chat({ messages, participants, onSend }: Props) {
         <button
           type="submit"
           disabled={!text.trim()}
-          className="rounded-lg p-1.5 text-accent-ink transition hover:bg-accent-soft disabled:opacity-25"
+          className="rounded-lg p-1.5 text-accent-ink transition hover:bg-accent-soft active:scale-90 disabled:opacity-25"
           aria-label="Send message"
         >
           <Send className="h-4 w-4" />

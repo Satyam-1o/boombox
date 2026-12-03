@@ -62,7 +62,7 @@ export function AddTrackForm({ onAdd }: Props) {
         <button
           type="submit"
           disabled={!input.trim() || busy}
-          className="flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-contrast transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-contrast transition hover:bg-accent-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-30"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
           {busy ? 'Adding…' : 'Add to queue'}
@@ -70,7 +70,7 @@ export function AddTrackForm({ onAdd }: Props) {
       </div>
 
       {feedback && (
-        <div className="mt-2">
+        <div className="anim-fade-in mt-2">
           <p className={`text-xs ${feedback.error ? 'text-danger' : 'text-accent-ink'}`}>{feedback.text}</p>
           {feedback.details && feedback.details.length > 0 && (
             <ul className="mt-1 space-y-0.5 text-xs text-muted-2">

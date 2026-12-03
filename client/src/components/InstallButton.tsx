@@ -19,7 +19,7 @@ export function InstallButton({ compact = false, className = '' }: Props) {
         onClick={promptInstall}
         aria-label="Install app"
         title="Install Boombox"
-        className={`flex h-8 w-8 items-center justify-center rounded-full border border-line bg-ink/5 text-accent-ink transition hover:border-accent ${className}`}
+        className={`flex h-8 w-8 items-center justify-center rounded-full border border-line bg-ink/5 text-accent-ink transition hover:border-accent active:scale-90 ${className}`}
       >
         <Download className="h-4 w-4" />
       </button>
@@ -30,7 +30,7 @@ export function InstallButton({ compact = false, className = '' }: Props) {
     <button
       type="button"
       onClick={promptInstall}
-      className={`flex items-center gap-1.5 rounded-xl border border-line-strong bg-ink/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-accent hover:text-ink ${className}`}
+      className={`flex items-center gap-1.5 rounded-xl border border-line-strong bg-ink/5 px-3 py-2 text-xs font-medium text-muted transition hover:border-accent hover:text-ink active:scale-95 ${className}`}
     >
       <Download className="h-3.5 w-3.5" />
       <span className="hidden sm:inline">Install app</span>

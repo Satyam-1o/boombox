@@ -92,7 +92,7 @@ export function HostControls({ locked, hasPasscode, onSetLocked, onSetPasscode }
       </button>
 
       {open && (
-        <div className="absolute right-0 top-11 z-50 w-72 rounded-2xl border border-line-strong bg-panel p-4 text-left shadow-2xl">
+        <div className="anim-pop-in absolute right-0 top-11 z-50 w-72 origin-top-right rounded-2xl border border-line-strong bg-panel p-4 text-left shadow-2xl">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-ink">Lock room</p>
@@ -158,13 +158,13 @@ export function HostControls({ locked, hasPasscode, onSetLocked, onSetPasscode }
           </div>
 
           {error && (
-            <p className="mt-3 rounded-lg border border-danger-line bg-danger-soft px-2.5 py-1.5 text-xs font-medium text-danger">
+            <p className="anim-fade-in mt-3 rounded-lg border border-danger-line bg-danger-soft px-2.5 py-1.5 text-xs font-medium text-danger">
               {error}
             </p>
           )}
           {saved && !error && (
-            <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-accent-ink">
-              <Check className="h-3.5 w-3.5" /> Saved
+            <p className="anim-fade-in mt-3 flex items-center gap-1.5 text-xs font-medium text-accent-ink">
+              <Check className="anim-icon-swap h-3.5 w-3.5" /> Saved
             </p>
           )}
         </div>

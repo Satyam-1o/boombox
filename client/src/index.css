@@ -155,3 +155,166 @@ input[type="range"] {
   background: color-mix(in srgb, var(--accent) 40%, transparent);
   color: color-mix(in srgb, var(--accent) 55%, var(--ink));
 }
+
+/* Motion ------------------------------------------------------------------ */
+@keyframes bb-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bb-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bb-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bb-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bb-chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bb-toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes bb-icon-swap {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes bb-eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.anim-fade-in {
+  animation: bb-fade-in 0.45s ease-out backwards;
+}
+
+.anim-rise-in {
+  animation: bb-rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.anim-pop-in {
+  animation: bb-pop-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.anim-slide-down {
+  animation: bb-slide-down 0.25s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.anim-chat-in {
+  animation: bb-chat-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.anim-toast-in {
+  animation: bb-toast-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.anim-icon-swap {
+  animation: bb-icon-swap 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: bb-eq 0.9s ease-in-out infinite;
+}
+
+.eq-bar:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.eq-bar:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* Briefly enable color transitions everywhere while the theme or accent changes. */
+html.theme-changing *,
+html.theme-changing *::before,
+html.theme-changing *::after {
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    fill 0.3s ease,
+    stroke 0.3s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
